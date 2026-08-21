@@ -1,0 +1,11 @@
+[build]
+cmd = "npm run build"
+
+[start]
+cmd = "node ./dist/server/entry.mjs"
+
+[variables]
+NODE_VERSION = "22"
+NODE_ENV = "production"
+HOST = "0.0.0.0"
+PORT = "3000"
