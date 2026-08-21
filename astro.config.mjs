@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import node from '@astrojs/node';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -15,4 +16,8 @@ export default defineConfig({
       },
     },
   },
+  output: 'server',
+  adapter: node({
+    mode: 'standalone',
+  }),
 });
