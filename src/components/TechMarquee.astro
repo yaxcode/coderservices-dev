@@ -1,0 +1,36 @@
+---
+const techs = [
+  { name: 'React', logo: '/icons/react.svg' },
+  { name: 'Node.js', logo: '/icons/nodejs.svg' },
+  { name: 'TypeScript', logo: '/icons/typescript.svg' },
+  { name: 'PostgreSQL', logo: '/icons/postgresql.svg' },
+  { name: 'MongoDB', logo: '/icons/mongodb.svg' },
+  { name: 'Docker', logo: '/icons/docker.svg' },
+  { name: 'GraphQL', logo: '/icons/graphql.svg' },
+];
+
+const repeated = [...techs, ...techs];
+---
+
+<div class="tech-marquee overflow-hidden py-5">
+  <div class="tech-marquee__track flex items-center gap-8">
+    {repeated.map((tech) => (
+      <div class="tech-logo flex-shrink-0 flex items-center justify-center h-14 w-14 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 transition-all duration-300 hover:scale-110 hover:shadow-lg" title={tech.name}>
+        <img src={tech.logo} alt={tech.name} class="h-9 w-9 object-contain" loading="lazy" />
+      </div>
+    ))}
+  </div>
+</div>
+
+<style is:global>
+  @keyframes tech-marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .tech-marquee__track {
+    animation: tech-marquee 28s linear infinite;
+  }
+  .tech-marquee:hover .tech-marquee__track {
+    animation-play-state: paused;
+  }
+</style>

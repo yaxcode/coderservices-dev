@@ -1,5 +1,18 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 
-// https://astro.build/config
-export default defineConfig({});
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  vite: {
+    plugins: [tailwindcss()],
+    resolve: {
+      alias: {
+        'preline/variants.css': join(__dirname, 'node_modules/preline/variants.css'),
+      },
+    },
+  },
+});
