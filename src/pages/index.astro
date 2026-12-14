@@ -1,383 +1,273 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import TechMarquee from '../components/TechMarquee.astro';
+
+const services = [
+  {"icon": "/icons/web.svg", "title": "Páginas Web", "description": "Sitios web responsive, landing pages, e-commerce y aplicaciones web progresivas (PWA) con las mejores prácticas de performance y SEO.", "tags": ["Landing pages", "E-commerce", "Aplicaciones web"]},
+  {"icon": "/icons/mobile.svg", "title": "Apps Móviles", "description": "Desarrollo de aplicaciones nativas para iOS y Android, así como soluciones cross-platform con React Native y Flutter.", "tags": ["iOS y Android", "React Native", "Flutter"]},
+  {"icon": "/icons/database.svg", "title": "Bases de Datos", "description": "Diseño y optimización de bases de datos relacionales y NoSQL, migraciones, y estrategias de almacenamiento escalable.", "tags": ["PostgreSQL, MySQL", "MongoDB, Redis", "Optimización y migración"]},
+  {"icon": "/icons/backend.svg", "title": "APIs y Backend", "description": "Diseño e implementación de APIs RESTful y GraphQL, microservicios y arquitecturas serverless.", "tags": ["REST y GraphQL", "Microservicios", "Autenticación y seguridad"]},
+  {"icon": "/icons/design.svg", "title": "UI/UX Design", "description": "Diseño de interfaces intuitivas y experiencias de usuario centradas en la accesibilidad y el rendimiento.", "tags": ["Diseño responsive", "Prototipado", "Design systems"]},
+  {"icon": "/icons/devops.svg", "title": "DevOps y Cloud", "description": "CI/CD, contenedores, orquestación y despliegue en la nube con AWS, GCP y Azure.", "tags": ["Docker y Kubernetes", "CI/CD", "Cloud"]},
+];
+const projects = [
+  {"title": "E-commerce Platform", "description": "Plataforma de comercio electrónico con pasarela de pagos, gestión de inventario y panel administrativo.", "tags": ["React", "Node.js", "PostgreSQL"]},
+  {"title": "Fitness App", "description": "Aplicación móvil para seguimiento de entrenamientos, nutrición y progreso personal con sincronización en la nube.", "tags": ["React Native", "Firebase"]},
+  {"title": "Analytics Dashboard", "description": "Dashboard de análisis en tiempo real con visualizaciones interactivas y reportes automatizados.", "tags": ["Vue.js", "Node.js", "MongoDB"]},
+];
+const projectTypes = ['Comercio digital', 'Aplicación móvil', 'Analítica de datos'];
 ---
 
 <Layout>
-	<main>
-		<section id="inicio" class="relative overflow-hidden bg-white dark:bg-neutral-950 transition-colors duration-300">
-			<div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(14,165,233,0.15),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(14,165,233,0.12),transparent_55%)]"></div>
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
-				<div class="text-center">
-					<div class="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-300 mb-8">
-						<span class="mr-2 h-2 w-2 rounded-full bg-sky-500 dark:bg-sky-400"></span>
-						Disponible para proyectos
-					</div>
-					<h1 class="text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl dark:text-white">
-						Construyo software<br />
-						<span class="bg-gradient-to-r from-sky-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent dark:from-sky-300 dark:via-cyan-300 dark:to-blue-400">que impulsa negocios</span>
-					</h1>
-					<p class="mt-8 text-xl leading-8 text-neutral-600 max-w-2xl mx-auto dark:text-neutral-300">
-						Desarrollo soluciones digitales a medida: sitios web, aplicaciones móviles y arquitecturas de datos escalables.
-					</p>
-					<div class="mt-12 flex items-center justify-center gap-x-6">
-						<a href="#contacto" class="rounded-md bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:from-sky-400 hover:to-blue-500 dark:from-sky-400 dark:to-blue-500 dark:hover:from-sky-300 dark:hover:to-blue-400 transition-colors">
-							Iniciar proyecto
-						</a>
-						<a href="#servicios" class="text-sm font-semibold leading-6 text-neutral-900 hover:text-neutral-700 dark:text-white dark:hover:text-neutral-300 transition-colors">
-							Explorar servicios <span aria-hidden="true">→</span>
-						</a>
-					</div>
-				</div>
-				<div class="mt-20 grid grid-cols-1 gap-8 sm:grid-cols-3">
-					<div class="rounded-2xl border border-neutral-200 p-8 text-center bg-white/60 dark:border-neutral-800 dark:bg-neutral-900/60 backdrop-blur transition-colors duration-300">
-						<div class="text-4xl mb-4">💻</div>
-						<h3 class="text-lg font-semibold text-neutral-900 dark:text-white">Web</h3>
-						<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Aplicaciones web modernas y rápidas</p>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 p-8 text-center bg-white/60 dark:border-neutral-800 dark:bg-neutral-900/60 backdrop-blur transition-colors duration-300">
-						<div class="text-4xl mb-4">📱</div>
-						<h3 class="text-lg font-semibold text-neutral-900 dark:text-white">Mobile</h3>
-						<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Apps nativas y cross-platform</p>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 p-8 text-center bg-white/60 dark:border-neutral-800 dark:bg-neutral-900/60 backdrop-blur transition-colors duration-300">
-						<div class="text-4xl mb-4">🗄️</div>
-						<h3 class="text-lg font-semibold text-neutral-900 dark:text-white">Datos</h3>
-						<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Bases de datos y análisis</p>
-					</div>
-				</div>
-			</div>
-		</section>
+  <section class="shell hero" id="inicio" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Estudio de desarrollo digital · Panamá</p>
+      <h1 id="hero-title">Desarrollo de software <em>a medida.</em></h1>
+      <p class="hero-description">Creamos sitios web, aplicaciones móviles y sistemas de datos para empresas.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#contacto">Iniciar un proyecto <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="#proyectos">Ver proyectos <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <img src="/kioneva-portada.webp" alt="" width="1000" height="1000" fetchpriority="high" />
+    </div>
+  </section>
 
-		<section id="servicios" class="bg-neutral-50 dark:bg-neutral-900 transition-colors duration-300">
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-				<div class="text-center mb-16">
-					<h2 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">Servicios</h2>
-					<p class="mt-4 text-lg text-neutral-600 dark:text-neutral-300">Soluciones integrales para cada etapa de tu producto digital</p>
-				</div>
-				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-					<div class="rounded-2xl border border-neutral-200 p-8 bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300 hover:border-sky-200 dark:hover:border-sky-900/60">
-						<div class="h-14 w-14 mx-auto rounded-xl bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center mb-6 border border-neutral-200 dark:border-neutral-800">
-							<img src="/icons/web.svg" alt="Web" class="h-10 w-10 object-contain" loading="lazy" />
-						</div>
-						<h3 class="text-xl font-semibold text-neutral-900 dark:text-white">Páginas Web</h3>
-						<p class="mt-4 text-neutral-600 dark:text-neutral-300">Sitios web responsive, landing pages, e-commerce y aplicaciones web progresivas (PWA) con las mejores prácticas de performance y SEO.</p>
-						<ul class="mt-6 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-							<li class="flex items-center"><span class="text-sky-500 mr-2">✓</span> Landing pages</li>
-							<li class="flex items-center"><span class="text-sky-500 mr-2">✓</span> E-commerce</li>
-							<li class="flex items-center"><span class="text-sky-500 mr-2">✓</span> Aplicaciones web</li>
-						</ul>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 p-8 bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300 hover:border-cyan-200 dark:hover:border-cyan-900/60">
-						<div class="h-14 w-14 mx-auto rounded-xl bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center mb-6 border border-neutral-200 dark:border-neutral-800">
-							<img src="/icons/mobile.svg" alt="Mobile" class="h-10 w-10 object-contain" loading="lazy" />
-						</div>
-						<h3 class="text-xl font-semibold text-neutral-900 dark:text-white">Apps Móviles</h3>
-						<p class="mt-4 text-neutral-600 dark:text-neutral-300">Desarrollo de aplicaciones nativas para iOS y Android, así como soluciones cross-platform con React Native y Flutter.</p>
-						<ul class="mt-6 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-							<li class="flex items-center"><span class="text-cyan-500 mr-2">✓</span> iOS y Android</li>
-							<li class="flex items-center"><span class="text-cyan-500 mr-2">✓</span> React Native</li>
-							<li class="flex items-center"><span class="text-cyan-500 mr-2">✓</span> Flutter</li>
-						</ul>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 p-8 bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300 hover:border-blue-200 dark:hover:border-blue-900/60">
-						<div class="h-14 w-14 mx-auto rounded-xl bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center mb-6 border border-neutral-200 dark:border-neutral-800">
-							<img src="/icons/database.svg" alt="Bases de Datos" class="h-10 w-10 object-contain" loading="lazy" />
-						</div>
-						<h3 class="text-xl font-semibold text-neutral-900 dark:text-white">Bases de Datos</h3>
-						<p class="mt-4 text-neutral-600 dark:text-neutral-300">Diseño y optimización de bases de datos relacionales y NoSQL, migraciones, y estrategias de almacenamiento escalable.</p>
-						<ul class="mt-6 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-							<li class="flex items-center"><span class="text-blue-500 mr-2">✓</span> PostgreSQL, MySQL</li>
-							<li class="flex items-center"><span class="text-blue-500 mr-2">✓</span> MongoDB, Redis</li>
-							<li class="flex items-center"><span class="text-blue-500 mr-2">✓</span> Optimización y migración</li>
-						</ul>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 p-8 bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300 hover:border-sky-200 dark:hover:border-sky-900/60">
-						<div class="h-14 w-14 mx-auto rounded-xl bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center mb-6 border border-neutral-200 dark:border-neutral-800">
-							<img src="/icons/backend.svg" alt="APIs y Backend" class="h-10 w-10 object-contain" loading="lazy" />
-						</div>
-						<h3 class="text-xl font-semibold text-neutral-900 dark:text-white">APIs y Backend</h3>
-						<p class="mt-4 text-neutral-600 dark:text-neutral-300">Diseño e implementación de APIs RESTful y GraphQL, microservicios y arquitecturas serverless.</p>
-						<ul class="mt-6 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-							<li class="flex items-center"><span class="text-sky-500 mr-2">✓</span> REST y GraphQL</li>
-							<li class="flex items-center"><span class="text-sky-500 mr-2">✓</span> Microservicios</li>
-							<li class="flex items-center"><span class="text-sky-500 mr-2">✓</span> Autenticación y seguridad</li>
-						</ul>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 p-8 bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300 hover:border-cyan-200 dark:hover:border-cyan-900/60">
-						<div class="h-14 w-14 mx-auto rounded-xl bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center mb-6 border border-neutral-200 dark:border-neutral-800">
-							<img src="/icons/design.svg" alt="UI/UX Design" class="h-10 w-10 object-contain" loading="lazy" />
-						</div>
-						<h3 class="text-xl font-semibold text-neutral-900 dark:text-white">UI/UX Design</h3>
-						<p class="mt-4 text-neutral-600 dark:text-neutral-300">Diseño de interfaces intuitivas y experiencias de usuario centradas en la accesibilidad y el rendimiento.</p>
-						<ul class="mt-6 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-							<li class="flex items-center"><span class="text-cyan-500 mr-2">✓</span> Diseño responsive</li>
-							<li class="flex items-center"><span class="text-cyan-500 mr-2">✓</span> Prototipado</li>
-							<li class="flex items-center"><span class="text-cyan-500 mr-2">✓</span> Design systems</li>
-						</ul>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 p-8 bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300 hover:border-blue-200 dark:hover:border-blue-900/60">
-						<div class="h-14 w-14 mx-auto rounded-xl bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center mb-6 border border-neutral-200 dark:border-neutral-800">
-							<img src="/icons/devops.svg" alt="DevOps y Cloud" class="h-10 w-10 object-contain" loading="lazy" />
-						</div>
-						<h3 class="text-xl font-semibold text-neutral-900 dark:text-white">DevOps y Cloud</h3>
-						<p class="mt-4 text-neutral-600 dark:text-neutral-300">CI/CD, contenedores, orquestación y despliegue en la nube con AWS, GCP y Azure.</p>
-						<ul class="mt-6 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-							<li class="flex items-center"><span class="text-blue-500 mr-2">✓</span> Docker y Kubernetes</li>
-							<li class="flex items-center"><span class="text-blue-500 mr-2">✓</span> CI/CD</li>
-							<li class="flex items-center"><span class="text-blue-500 mr-2">✓</span> Cloud</li>
-						</ul>
-					</div>
-				</div>
-			</div>
-		</section>
+  <section class="technology" id="tecnologias" aria-labelledby="tech-title">
+    <div class="shell tech-inner">
+      <h2 class="eyebrow" id="tech-title">Tecnologías</h2>
+      <TechMarquee />
+    </div>
+  </section>
 
-		<section id="tecnologias" class="bg-white dark:bg-neutral-950 transition-colors duration-300">
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-				<div class="text-center mb-10">
-					<h2 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">Tecnologías</h2>
-					<p class="mt-4 text-lg text-neutral-600 dark:text-neutral-300">Herramientas y frameworks que utilizo día a día</p>
-				</div>
-				<TechMarquee />
-			</div>
-		</section>
+  <section class="shell section" id="servicios" aria-labelledby="services-title">
+    <div class="section-heading">
+      <div><h2 id="services-title">Servicios de desarrollo</h2></div>
+      <p>Diseño, desarrollo e infraestructura para cada etapa de tu producto digital.</p>
+    </div>
+    <div class="service-grid">
+      {services.map(({ icon, title, description, tags }) => (
+        <article class="service-card">
+          <div class="service-icon"><img src={icon} width="36" height="36" alt="" loading="lazy" /></div>
+          <h3>{title}</h3>
+          <p>{description}</p>
+          <ul class="tags" role="list">{tags.map((tag) => <li>{tag}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </section>
 
-		<section id="proyectos" class="bg-neutral-50 dark:bg-neutral-900 transition-colors duration-300">
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-				<div class="text-center mb-16">
-					<h2 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">Proyectos destacados</h2>
-					<p class="mt-4 text-lg text-neutral-600 dark:text-neutral-300">Algunos de los trabajos que he realizado recientemente</p>
-				</div>
-				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-					<div class="rounded-2xl border border-neutral-200 overflow-hidden bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300">
-						<div class="h-48 bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white text-4xl">🛒</div>
-						<div class="p-6">
-							<h3 class="text-lg font-semibold text-neutral-900 dark:text-white">E-commerce Platform</h3>
-							<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Plataforma de comercio electrónico con pasarela de pagos, gestión de inventario y panel administrativo.</p>
-							<div class="mt-4 flex flex-wrap gap-2">
-								<span class="px-2 py-1 text-xs font-medium bg-sky-50 text-sky-700 rounded-md dark:bg-sky-950/60 dark:text-sky-300">React</span>
-								<span class="px-2 py-1 text-xs font-medium bg-sky-50 text-sky-700 rounded-md dark:bg-sky-950/60 dark:text-sky-300">Node.js</span>
-								<span class="px-2 py-1 text-xs font-medium bg-sky-50 text-sky-700 rounded-md dark:bg-sky-950/60 dark:text-sky-300">PostgreSQL</span>
-							</div>
-						</div>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 overflow-hidden bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300">
-						<div class="h-48 bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-white text-4xl">📱</div>
-						<div class="p-6">
-							<h3 class="text-lg font-semibold text-neutral-900 dark:text-white">Fitness App</h3>
-							<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Aplicación móvil para seguimiento de entrenamientos, nutrición y progreso personal con sincronización en la nube.</p>
-							<div class="mt-4 flex flex-wrap gap-2">
-								<span class="px-2 py-1 text-xs font-medium bg-cyan-50 text-cyan-700 rounded-md dark:bg-cyan-950/60 dark:text-cyan-300">React Native</span>
-								<span class="px-2 py-1 text-xs font-medium bg-cyan-50 text-cyan-700 rounded-md dark:bg-cyan-950/60 dark:text-cyan-300">Firebase</span>
-							</div>
-						</div>
-					</div>
-					<div class="rounded-2xl border border-neutral-200 overflow-hidden bg-white dark:border-neutral-800 dark:bg-neutral-950 transition-colors duration-300">
-						<div class="h-48 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-4xl">📊</div>
-						<div class="p-6">
-							<h3 class="text-lg font-semibold text-neutral-900 dark:text-white">Analytics Dashboard</h3>
-							<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Dashboard de análisis en tiempo real con visualizaciones interactivas y reportes automatizados.</p>
-							<div class="mt-4 flex flex-wrap gap-2">
-								<span class="px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-md dark:bg-blue-950/60 dark:text-blue-300">Vue.js</span>
-								<span class="px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-md dark:bg-blue-950/60 dark:text-blue-300">Node.js</span>
-								<span class="px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-md dark:bg-blue-950/60 dark:text-blue-300">MongoDB</span>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
+  <section class="projects section" id="proyectos" aria-labelledby="projects-title">
+    <div class="shell">
+      <div class="section-heading">
+        <h2 id="projects-title">Proyectos seleccionados</h2>
+      </div>
+      <div class="project-grid">
+        {projects.map(({ title, description, tags }, index) => (
+          <article class="project-card">
+            <div class="project-copy">
+              <p class="eyebrow">{projectTypes[index]}</p>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <ul class="tags" role="list">{tags.map((tag) => <li>{tag}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 
-		<section id="contacto" class="bg-white dark:bg-neutral-950 transition-colors duration-300">
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-				<div class="mx-auto max-w-2xl">
-					<div class="text-center mb-12">
-						<h2 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">Contacto</h2>
-						<p class="mt-4 text-lg text-neutral-600 dark:text-neutral-300">¿Tienes un proyecto en mente? Hablemos.</p>
-					</div>
-					<form id="contact-form" class="space-y-6">
-						<div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-							<div>
-								<label for="nombre" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Nombre</label>
-								<input type="text" id="nombre" name="nombre" required class="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white dark:focus:border-white dark:focus:ring-white" placeholder="Tu nombre" />
-							</div>
-							<div>
-								<label for="email" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Email</label>
-								<input type="email" id="email" name="email" required class="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white dark:focus:border-white dark:focus:ring-white" placeholder="tu@email.com" />
-							</div>
-						</div>
-						<div>
-							<label for="telefono" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Teléfono</label>
-							<input type="tel" id="telefono" name="telefono" class="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white dark:focus:border-white dark:focus:ring-white" placeholder="+1 234 567 890" />
-						</div>
-						<div>
-							<label for="tipo" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Tipo de proyecto</label>
-							<select id="tipo" name="tipo" class="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white dark:focus:border-white dark:focus:ring-white">
-								<option value="">Selecciona una opción</option>
-								<option value="web">Página Web</option>
-								<option value="mobile">App Móvil</option>
-								<option value="database">Base de Datos</option>
-								<option value="api">API / Backend</option>
-								<option value="otro">Otro</option>
-							</select>
-						</div>
-						<div>
-							<label for="mensaje" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Mensaje</label>
-							<textarea id="mensaje" name="mensaje" rows="4" required class="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white dark:focus:border-white dark:focus:ring-white" placeholder="Cuéntame sobre tu proyecto..."></textarea>
-						</div>
-						<div class="flex justify-center">
-							<div id="turnstile-container"></div>
-						</div>
-						<button type="submit" id="submit-button" class="w-full rounded-md bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:from-sky-400 hover:to-blue-500 dark:from-sky-400 dark:to-blue-500 dark:hover:from-sky-300 dark:hover:to-blue-400 transition-colors">
-							Enviar mensaje
-						</button>
-						<p id="contact-feedback" class="text-center text-sm hidden"></p>
-					</form>
+  <section class="shell section" id="contacto" aria-labelledby="contact-title">
+    <div class="contact-panel">
+      <div class="contact-intro">
+        <p class="eyebrow">Contacto</p>
+        <h2 id="contact-title">Cuéntanos sobre tu proyecto</h2>
+        <p>Puedes escribirnos por correo o compartir los detalles en el formulario.</p>
+        <a href="mailto:yamores021@proton.me">yamores021@proton.me <span aria-hidden="true">↗</span></a>
+      </div>
+      <form id="contact-form" class="contact-form">
+        <div class="field-row">
+          <div>
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" required placeholder="Tu nombre" />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="tu@email.com" />
+          </div>
+        </div>
+        <div>
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono" name="telefono" placeholder="+1 234 567 890" />
+        </div>
+        <div>
+          <label for="tipo">Tipo de proyecto</label>
+          <select id="tipo" name="tipo">
+            <option value="">Selecciona una opción</option>
+            <option value="web">Página Web</option>
+            <option value="mobile">App Móvil</option>
+            <option value="database">Base de Datos</option>
+            <option value="api">API / Backend</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div>
+          <label for="mensaje">Mensaje</label>
+          <textarea id="mensaje" name="mensaje" rows="4" required placeholder="Cuéntame sobre tu proyecto..."></textarea>
+        </div>
+        <div>
+          <div id="turnstile-container"></div>
+        </div>
+        <button class="button button-primary" type="submit" id="submit-button">
+          Enviar mensaje
+        </button>
+        <p id="contact-feedback" class="hidden" role="status"></p>
+      </form>
 
-					<script is:inline>
-						const contactForm = document.getElementById('contact-form');
-						const contactFeedback = document.getElementById('contact-feedback');
-						const submitButton = document.getElementById('submit-button');
+      <script is:inline>
+        const contactForm = document.getElementById('contact-form');
+        const contactFeedback = document.getElementById('contact-feedback');
+        const submitButton = document.getElementById('submit-button');
 
-						let turnstileToken = null;
-						let turnstileWidgetId = null;
+        let turnstileToken = null;
+        let turnstileWidgetId = null;
 
-						const siteKey = '0x4AAAAAAEEKTkogKPyc4IPT';
-						const COOLDOWN_MS = 5 * 60 * 1000;
-						const LAST_SENT_KEY = 'contact_last_sent_at';
+        const siteKey = '0x4AAAAAAEEKTkogKPyc4IPT';
+        const COOLDOWN_MS = 5 * 60 * 1000;
+        const LAST_SENT_KEY = 'contact_last_sent_at';
 
-						function canSendAgain() {
-							const last = localStorage.getItem(LAST_SENT_KEY);
-							if (!last) return true;
-							const lastTime = Number(last);
-							return Date.now() - lastTime >= COOLDOWN_MS;
-						}
+        function canSendAgain() {
+          const last = localStorage.getItem(LAST_SENT_KEY);
+          if (!last) return true;
+          const lastTime = Number(last);
+          return Date.now() - lastTime >= COOLDOWN_MS;
+        }
 
-						function getRemainingCooldown() {
-							const last = localStorage.getItem(LAST_SENT_KEY);
-							if (!last) return 0;
-							const elapsed = Date.now() - Number(last);
-							const remaining = COOLDOWN_MS - elapsed;
-							return remaining > 0 ? remaining : 0;
-						}
+        function getRemainingCooldown() {
+          const last = localStorage.getItem(LAST_SENT_KEY);
+          if (!last) return 0;
+          const elapsed = Date.now() - Number(last);
+          const remaining = COOLDOWN_MS - elapsed;
+          return remaining > 0 ? remaining : 0;
+        }
 
-						function formatRemaining(ms) {
-							const totalSeconds = Math.ceil(ms / 1000);
-							const minutes = Math.floor(totalSeconds / 60);
-							const seconds = totalSeconds % 60;
-							return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
-						}
+        function formatRemaining(ms) {
+          const totalSeconds = Math.ceil(ms / 1000);
+          const minutes = Math.floor(totalSeconds / 60);
+          const seconds = totalSeconds % 60;
+          return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
+        }
 
-						function updateSubmitState() {
-							const remaining = getRemainingCooldown();
-							if (remaining > 0) {
-								submitButton.disabled = true;
-								submitButton.textContent = `Espera ${formatRemaining(remaining)} para volver a enviar`;
-							} else {
-								submitButton.disabled = false;
-								submitButton.textContent = 'Enviar mensaje';
-							}
-						}
+        function updateSubmitState() {
+          const remaining = getRemainingCooldown();
+          if (remaining > 0) {
+            submitButton.disabled = true;
+            submitButton.textContent = `Espera ${formatRemaining(remaining)} para volver a enviar`;
+          } else {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Enviar mensaje';
+          }
+        }
 
-						function renderTurnstile() {
-							if (window.turnstile && document.getElementById('turnstile-container')) {
-								turnstileWidgetId = window.turnstile.render('#turnstile-container', {
-									sitekey: siteKey,
-									callback: (token) => {
-										turnstileToken = token;
-									},
-									'error-callback': () => {
-										turnstileToken = null;
-									},
-									'expired-callback': () => {
-										turnstileToken = null;
-									},
-								});
-							}
-						}
+        function renderTurnstile() {
+          if (window.turnstile && document.getElementById('turnstile-container')) {
+            turnstileWidgetId = window.turnstile.render('#turnstile-container', {
+              sitekey: siteKey,
+              size: "flexible",
+              callback: (token) => {
+                turnstileToken = token;
+              },
+              'error-callback': () => {
+                turnstileToken = null;
+              },
+              'expired-callback': () => {
+                turnstileToken = null;
+              },
+            });
+          }
+        }
 
-						if (window.turnstile) {
-							renderTurnstile();
-						} else {
-							window.addEventListener('load', () => {
-								renderTurnstile();
-							});
-						}
+        if (window.turnstile) {
+          renderTurnstile();
+        } else {
+          window.addEventListener('load', () => {
+            renderTurnstile();
+          });
+        }
 
-						if (contactForm) {
-							updateSubmitState();
+        if (contactForm) {
+          updateSubmitState();
 
-							contactForm.addEventListener('submit', async (event) => {
-								event.preventDefault();
+          contactForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
 
-								if (!canSendAgain()) {
-									contactFeedback.classList.remove('hidden', 'text-red-600', 'text-green-600', 'dark:text-red-400', 'dark:text-green-400');
-									contactFeedback.textContent = `Debes esperar ${formatRemaining(getRemainingCooldown())} para volver a enviar.`;
-									contactFeedback.classList.add('text-red-600', 'dark:text-red-400');
-									return;
-								}
+            if (!canSendAgain()) {
+              contactFeedback.classList.remove('hidden', 'text-red-600', 'text-green-600', 'dark:text-red-400', 'dark:text-green-400');
+              contactFeedback.textContent = `Debes esperar ${formatRemaining(getRemainingCooldown())} para volver a enviar.`;
+              contactFeedback.classList.add('text-red-600', 'dark:text-red-400');
+              return;
+            }
 
-								if (!turnstileToken) {
-									contactFeedback.classList.remove('hidden', 'text-red-600', 'text-green-600', 'dark:text-red-400', 'dark:text-green-400');
-									contactFeedback.textContent = 'Por favor, completa la verificación de seguridad.';
-									contactFeedback.classList.add('text-red-600', 'dark:text-red-400');
-									return;
-								}
+            if (!turnstileToken) {
+              contactFeedback.classList.remove('hidden', 'text-red-600', 'text-green-600', 'dark:text-red-400', 'dark:text-green-400');
+              contactFeedback.textContent = 'Por favor, completa la verificación de seguridad.';
+              contactFeedback.classList.add('text-red-600', 'dark:text-red-400');
+              return;
+            }
 
-								contactFeedback.classList.remove('hidden', 'text-red-600', 'text-green-600', 'dark:text-red-400', 'dark:text-green-400');
-								contactFeedback.textContent = 'Enviando...';
-								contactFeedback.classList.add('text-neutral-600', 'dark:text-neutral-300');
-								submitButton.disabled = true;
+            contactFeedback.classList.remove('hidden', 'text-red-600', 'text-green-600', 'dark:text-red-400', 'dark:text-green-400');
+            contactFeedback.textContent = 'Enviando...';
+            contactFeedback.classList.add('text-neutral-600', 'dark:text-neutral-300');
+            submitButton.disabled = true;
 
-								const payload = {
-									name: contactForm.nombre.value.trim(),
-									email: contactForm.email.value.trim(),
-									phone: contactForm.telefono.value.trim(),
-									projectType: contactForm.tipo.value,
-									message: contactForm.mensaje.value.trim(),
-								};
+            const payload = {
+              name: contactForm.nombre.value.trim(),
+              email: contactForm.email.value.trim(),
+              phone: contactForm.telefono.value.trim(),
+              projectType: contactForm.tipo.value,
+              message: contactForm.mensaje.value.trim(),
+            };
 
-								try {
-									const response = await fetch('/contact', {
-										method: 'POST',
-										headers: {
-											'Content-Type': 'application/json',
-											'cf-turnstile-token': turnstileToken,
-										},
-										body: JSON.stringify(payload),
-									});
+            try {
+              const response = await fetch('/contact', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'cf-turnstile-token': turnstileToken,
+                },
+                body: JSON.stringify(payload),
+              });
 
-									if (!response.ok) {
-										throw new Error('Error en la solicitud');
-									}
+              if (!response.ok) {
+                throw new Error('Error en la solicitud');
+              }
 
-									const result = await response.json();
-									if (result.error) {
-										throw new Error(result.error || 'No se pudo enviar el mensaje');
-									}
+              const result = await response.json();
+              if (result.error) {
+                throw new Error(result.error || 'No se pudo enviar el mensaje');
+              }
 
-									localStorage.setItem(LAST_SENT_KEY, String(Date.now()));
+              localStorage.setItem(LAST_SENT_KEY, String(Date.now()));
 
-									contactFeedback.textContent = 'Mensaje enviado correctamente. Te responderé pronto.';
-									contactFeedback.classList.remove('text-neutral-600', 'dark:text-neutral-300');
-									contactFeedback.classList.add('text-green-600', 'dark:text-green-400');
-									contactForm.reset();
-									if (window.turnstile && turnstileWidgetId !== null) {
-										window.turnstile.reset(turnstileWidgetId);
-									}
-									turnstileToken = null;
-								} catch (error) {
-									contactFeedback.textContent = 'Hubo un error al enviar el mensaje. Por favor, inténtalo de nuevo.';
-									contactFeedback.classList.remove('text-neutral-600', 'dark:text-neutral-300');
-									contactFeedback.classList.add('text-red-600', 'dark:text-red-400');
-								} finally {
-									updateSubmitState();
-								}
-							});
-						}
-					</script>
-				</div>
-			</div>
-		</section>
-	</main>
+              contactFeedback.textContent = 'Mensaje enviado correctamente. Te responderemos pronto.';
+              contactFeedback.classList.remove('text-neutral-600', 'dark:text-neutral-300');
+              contactFeedback.classList.add('text-green-600', 'dark:text-green-400');
+              contactForm.reset();
+              if (window.turnstile && turnstileWidgetId !== null) {
+                window.turnstile.reset(turnstileWidgetId);
+              }
+              turnstileToken = null;
+            } catch (error) {
+              contactFeedback.textContent = 'Hubo un error al enviar el mensaje. Por favor, inténtalo de nuevo.';
+              contactFeedback.classList.remove('text-neutral-600', 'dark:text-neutral-300');
+              contactFeedback.classList.add('text-red-600', 'dark:text-red-400');
+            } finally {
+              updateSubmitState();
+            }
+          });
+        }
+      </script>
+    </div>
+  </section>
 </Layout>

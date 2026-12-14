@@ -1,182 +1,97 @@
+---
+import '../styles/site.css';
+
+const navigation = [
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Proyectos', href: '#proyectos' },
+  { label: 'Tecnologías', href: '#tecnologias' },
+];
+---
+
 <!doctype html>
-<html lang="es" class="scroll-smooth">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Coderservices</title>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>
-		<style is:global>
-			@import "tailwindcss";
-			@import "preline/variants.css";
-			@source "preline/dist/*.js";
-			@custom-variant dark (&:where(.dark, .dark *));
-		</style>
-	</head>
-	<body class="flex flex-col min-h-screen bg-white text-neutral-900 font-sans antialiased dark:bg-neutral-950 dark:text-neutral-100 transition-colors duration-300">
-		<header class="sticky top-0 z-50 w-full border-b border-neutral-200 bg-white/80 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80 transition-colors duration-300">
-			<div class="absolute inset-x-0 -z-10 h-16 bg-gradient-to-r from-sky-200/30 via-blue-200/20 to-cyan-200/30 dark:from-sky-900/20 dark:via-blue-900/10 dark:to-cyan-900/20"></div>
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<div class="flex items-center justify-between h-16">
-					<div class="flex-shrink-0">
-						<a href="/" class="text-xl font-bold tracking-tight bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent dark:from-sky-300 dark:to-blue-400">Coderservices</a>
-					</div>
-					<nav class="hidden md:flex md:items-center md:space-x-8">
-						<a href="#inicio" class="text-sm font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">Inicio</a>
-						<a href="#servicios" class="text-sm font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">Servicios</a>
-						<a href="#tecnologias" class="text-sm font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">Tecnologías</a>
-						<a href="#contacto" class="text-sm font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 transition-colors">Contacto</a>
-					</nav>
-					<div class="flex items-center gap-3">
-						<button type="button" id="theme-toggle" class="inline-flex items-center justify-center p-2 rounded-md text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-sky-400 dark:focus:ring-sky-600 transition-colors" aria-label="Cambiar tema">
-							<svg id="theme-toggle-light-icon" class="hidden h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-								<path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" />
-							</svg>
-							<svg id="theme-toggle-dark-icon" class="hidden h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-								<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-							</svg>
-						</button>
-						<button type="button" class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-neutral-600 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-sky-400 dark:text-neutral-300 dark:hover:text-white dark:focus:ring-sky-600 transition-colors" aria-expanded="false" id="mobile-menu-button">
-							<span class="sr-only">Abrir menú</span>
-							<svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-							</svg>
-						</button>
-					</div>
-				</div>
-			</div>
-			<div class="md:hidden hidden" id="mobile-menu">
-				<div class="px-4 pt-2 pb-3 space-y-1 border-t border-neutral-200 dark:border-neutral-800">
-					<a href="#inicio" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800 transition-colors">Inicio</a>
-					<a href="#servicios" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800 transition-colors">Servicios</a>
-					<a href="#tecnologias" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800 transition-colors">Tecnologías</a>
-					<a href="#contacto" class="block px-3 py-2 rounded-md text-base font-medium text-sky-600 hover:text-sky-700 hover:bg-neutral-50 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-neutral-800 transition-colors">Contacto</a>
-				</div>
-			</div>
-		</header>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Kioneva es un estudio de desarrollo digital en Panamá. Creamos sitios web, apps móviles y sistemas de datos a medida." />
+    <meta name="generator" content={Astro.generator} />
+    <title>Kioneva — Estudio de desarrollo digital</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('colorMode'); } catch {}
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+      function applyTheme() {
+        const dark = savedTheme === 'dark' || (savedTheme !== 'light' && systemTheme.matches);
+        document.documentElement.classList.toggle('dark', dark);
+        const toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+          toggle.setAttribute('aria-pressed', String(dark));
+        }
+      }
+      applyTheme();
+      systemTheme.addEventListener('change', applyTheme);
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer is:inline></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#inicio">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#inicio"><img src="/favicon.svg" alt="" width="34" height="34" />Kioneva</a>
+        <nav id="site-nav" aria-label="Navegación principal">
+          {navigation.map(({label, href}) => <a href={href}>{label}</a>)}
+          <a class="mobile-contact" href="#contacto">Contacto</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Tema oscuro" aria-pressed="false">
+            <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z" /></svg>
+            <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" /></svg>
+          </button>
+          <a class="button button-secondary header-contact" href="#contacto">Hablemos <span aria-hidden="true">↗</span></a>
+          <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-label="Menú" aria-expanded="false" aria-controls="site-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a class="brand" href="#inicio"><img src="/favicon.svg" alt="" width="34" height="34" />Kioneva</a>
+        <address>
+          <span>Santiago, Veraguas, Panamá</span>
+          <a href="tel:+50763321470">+507 6332-1470</a>
+        </address>
+        <small>© {new Date().getFullYear()} Kioneva</small>
+      </div>
+    </footer>
+    <script is:inline>
+      const themeToggle = document.getElementById('theme-toggle');
+      applyTheme();
+      themeToggle.addEventListener('click', () => {
+        savedTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        try { localStorage.setItem('colorMode', savedTheme); } catch {}
+        applyTheme();
+      });
 
-		<main class="flex-1">
-			<slot />
-		</main>
-
-		<footer class="relative overflow-hidden bg-neutral-50 border-t border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 transition-colors duration-300">
-			<div class="absolute inset-x-0 -z-10 h-40 bg-[radial-gradient(ellipse_at_bottom_right,rgba(14,165,233,0.18),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_bottom_right,rgba(14,165,233,0.14),transparent_55%)]"></div>
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-				<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-					<div>
-						<h3 class="text-sm font-semibold text-neutral-900 uppercase tracking-wider dark:text-white">Contacto</h3>
-						<ul class="mt-4 space-y-3">
-							<li class="flex items-start">
-								<svg class="h-5 w-5 text-neutral-400 mt-0.5 mr-2 flex-shrink-0 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
-								</svg>
-								<span class="text-sm text-neutral-600 dark:text-neutral-300">Panamá, Veraguas, Santiago</span>
-							</li>
-							<li class="flex items-start">
-								<svg class="h-5 w-5 text-neutral-400 mt-0.5 mr-2 flex-shrink-0 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-									<path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2H8.118z" />
-								</svg>
-								<a href="mailto:yamores021@proton.me" class="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">yamores021@proton.me</a>
-							</li>
-							<li class="flex items-start">
-								<svg class="h-5 w-5 text-neutral-400 mt-0.5 mr-2 flex-shrink-0 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-								</svg>
-								<a href="tel:+50763321470" class="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">+507 63321470</a>
-							</li>
-						</ul>
-					</div>
-					<div>
-						<h3 class="text-sm font-semibold text-neutral-900 uppercase tracking-wider dark:text-white">Enlaces</h3>
-						<ul class="mt-4 space-y-3">
-							<li><a href="#inicio" class="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">Inicio</a></li>
-							<li><a href="#servicios" class="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">Servicios</a></li>
-							<li><a href="#tecnologias" class="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">Tecnologías</a></li>
-							<li><a href="#contacto" class="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">Contacto</a></li>
-						</ul>
-					</div>
-					<div>
-						<h3 class="text-sm font-semibold text-neutral-900 uppercase tracking-wider dark:text-white">Redes Sociales</h3>
-						<ul class="mt-4 space-y-3">
-							<li>
-								<a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">
-									<svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-										<path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
-									</svg>
-									GitHub
-								</a>
-							</li>
-							<li>
-								<a href="https://linkedin.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">
-									<svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-										<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-									</svg>
-									LinkedIn
-								</a>
-							</li>
-							<li>
-								<a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white transition-colors">
-									<svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-										<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
-									</svg>
-									Twitter
-								</a>
-							</li>
-						</ul>
-					</div>
-				</div>
-				<div class="mt-8 border-t border-neutral-200 pt-8 text-center dark:border-neutral-800">
-					<p class="text-sm text-neutral-500 dark:text-neutral-400">&copy; <span id="year"></span> Coderservices. Todos los derechos reservados.</p>
-				</div>
-			</div>
-		</footer>
-
-		<script src="/preline/preline.js" is:inline></script>
-		<script is:inline>
-			const button = document.getElementById('mobile-menu-button');
-			const menu = document.getElementById('mobile-menu');
-			if (button && menu) {
-				button.addEventListener('click', () => {
-					menu.classList.toggle('hidden');
-				});
-			}
-			const yearEl = document.getElementById('year');
-			if (yearEl) {
-				yearEl.textContent = new Date().getFullYear();
-			}
-			const themeToggleBtn = document.getElementById('theme-toggle');
-			const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-			const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-			const html = document.documentElement;
-
-			if (themeToggleBtn && themeToggleDarkIcon && themeToggleLightIcon) {
-				if (localStorage.getItem('colorMode') === 'dark' || (!('colorMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-					html.classList.add('dark');
-					themeToggleLightIcon.classList.remove('hidden');
-				} else {
-					html.classList.remove('dark');
-					themeToggleDarkIcon.classList.remove('hidden');
-				}
-
-				themeToggleBtn.addEventListener('click', () => {
-					html.classList.toggle('dark');
-					if (html.classList.contains('dark')) {
-						localStorage.setItem('colorMode', 'dark');
-						themeToggleLightIcon.classList.remove('hidden');
-						themeToggleDarkIcon.classList.add('hidden');
-					} else {
-						localStorage.setItem('colorMode', 'light');
-						themeToggleDarkIcon.classList.remove('hidden');
-						themeToggleLightIcon.classList.add('hidden');
-					}
-				});
-			}
-		</script>
-	</body>
+      const menuToggle = document.getElementById('menu-toggle');
+      const nav = document.getElementById('site-nav');
+      function setMenu(open) {
+        menuToggle.setAttribute('aria-expanded', String(open));
+        nav.classList.toggle('is-open', open);
+      }
+      menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') === 'false'));
+      nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+          setMenu(false);
+          menuToggle.focus();
+        }
+      });
+    </script>
+  </body>
 </html>
