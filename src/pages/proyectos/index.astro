@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+export const prerender = true;
+
+const features = [
+  { title: 'Rastreo de flotas', description: 'Consulta la ubicación de tus dispositivos y revisa el historial de viajes y recorridos.' },
+  { title: 'Clientes', description: 'Busca clientes y consulta su información en una ficha individual.' },
+  { title: 'Agenda', description: 'Programa citas y organiza técnicos y horarios de atención.' },
+  { title: 'Atenciones', description: 'Registra los servicios realizados y los materiales consumidos del inventario.' },
+  { title: 'Inventario', description: 'Controla el stock, consulta movimientos y agrega fotos de los productos.' },
+  { title: 'Administración', description: 'Gestiona empresas, módulos y usuarios con acceso según su función.' },
+];
+---
+
+<Layout title="Proyectos | Kioneva" description="Conoce Tracket, la aplicación de Kioneva para gestionar y rastrear las operaciones de tu empresa.">
+  <section class="shell section" aria-labelledby="projects-title">
+    <h1 id="projects-title">Proyectos</h1>
+    <article class="project-detail" id="tracket" aria-labelledby="tracket-title">
+      <header class="project-intro">
+        <img src="/proyectos/tracket/icono.png" alt="" width="192" height="192" />
+        <div>
+          <p class="eyebrow">Android · Versión 1.0.1</p>
+          <h2 id="tracket-title">Tracket</h2>
+          <p class="project-description">Tracket reúne el rastreo de flotas y la gestión de operaciones de tu empresa. Desde la misma aplicación puedes consultar recorridos, coordinar citas y técnicos, registrar atenciones y controlar los materiales usados en cada servicio.</p>
+          <a class="button button-secondary" href="/proyectos/tracket/privacidad/">Política de privacidad <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="project-features">
+        {features.map(({ title, description }) => (
+          <section class="service-card">
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </section>
+        ))}
+      </div>
+    </article>
+  </section>
+</Layout>
+
+<style>
+  .project-detail { margin-top: 32px; }
+  .project-intro {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: clamp(20px, 5vw, 56px);
+    padding: clamp(22px, 5vw, 56px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--soft);
+  }
+  .project-intro img { width: clamp(96px, 15vw, 162px); height: auto; border-radius: 22%; }
+  .project-intro h2 { margin-top: 6px; font-size: clamp(2.4rem, 5vw, 4.3rem); line-height: 1.06; letter-spacing: -.06em; }
+  .project-description { max-width: 63ch; margin-block: 14px 22px; line-height: 1.7; color: var(--muted); }
+  .project-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 16px; margin-top: 24px; }
+  .project-features p { margin-bottom: 0; }
+  @media (max-width: 560px) {
+    .project-intro { grid-template-columns: 1fr; }
+  }
+</style>

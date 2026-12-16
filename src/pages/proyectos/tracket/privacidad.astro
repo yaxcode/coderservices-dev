@@ -1,0 +1,53 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+
+export const prerender = true;
+
+const privacyEmail = 'yamores021@proton.me';
+const requestLink = `mailto:${privacyEmail}?subject=Solicitud%20de%20privacidad%20de%20Tracket`;
+---
+
+<Layout title="Política de privacidad de Tracket | Kioneva" description="Cómo Tracket recopila, utiliza, comparte, protege y conserva los datos de los usuarios.">
+  <article class="shell section privacy" aria-labelledby="privacy-title">
+    <a class="back-link" href="/proyectos/#tracket">← Volver a Tracket</a>
+    <h1 id="privacy-title">Política de privacidad de Tracket</h1>
+    <p><time datetime="2026-12-15">15 de diciembre de 2026</time></p>
+    <p>Esta política se aplica a Tracket, la aplicación de gestión empresarial y rastreo de flotas desarrollada por Kioneva. Para consultas sobre privacidad, puedes escribir a <a href={requestLink}>{privacyEmail}</a>.</p>
+
+    <h2>Datos que tratamos y para qué</h2>
+    <ul>
+      <li><strong>Cuenta y empresa.</strong> Usamos los datos de inicio de sesión, el perfil, la empresa, los roles y los permisos para autenticar al usuario y habilitar los módulos y registros que le corresponden.</li>
+      <li><strong>Operaciones de la empresa.</strong> Tratamos la información que los usuarios autorizados registran o consultan sobre clientes, citas, técnicos, horarios, atenciones, consumos, stock y movimientos. La usamos para gestionar esas operaciones y mantener su historial.</li>
+      <li><strong>Fotos de inventario.</strong> La aplicación accede a las imágenes que seleccionas de la galería y las carga para mostrarlas en la ficha del producto correspondiente.</li>
+      <li><strong>Dispositivos y viajes.</strong> Generamos un identificador aleatorio de instalación para vincular el dispositivo con el servicio. El rastreo registra coordenadas, hora y, cuando están disponibles, precisión, velocidad y rumbo, para mostrar la última ubicación y reconstruir los recorridos.</li>
+    </ul>
+
+    <h2>Ubicación en segundo plano</h2>
+    <p>Cuando el rastreo está activo en un dispositivo vinculado y cuenta con el permiso de Android, Tracket puede recopilar ubicación, incluida ubicación precisa, en segundo plano incluso cuando la aplicación está cerrada o no está en uso. Los puntos se guardan temporalmente en el dispositivo y se sincronizan con el servicio para ofrecer seguimiento de flotas e historial de viajes a los usuarios autorizados de la empresa.</p>
+    <p>Puedes detener el rastreo desde Tracket o cambiar el permiso de ubicación en los ajustes de Android. Revocar el permiso impide nuevas capturas y puede interrumpir el seguimiento. Los datos ya sincronizados se gestionan conforme a la sección de conservación y eliminación.</p>
+
+    <h2>Quién recibe los datos</h2>
+    <p>Los usuarios y administradores autorizados de la empresa consultan los datos de su organización según sus permisos. Los servicios de alojamiento y almacenamiento procesan los registros y las imágenes necesarios para operar Tracket.</p>
+    <p>Tracket utiliza Cloudflare Turnstile para proteger el inicio de sesión contra accesos automatizados. Cloudflare recibe señales técnicas de la conexión y del dispositivo para efectuar esa comprobación. El servicio cartográfico de maps.pitay.app recibe solicitudes de recursos del mapa, que incluyen la dirección IP y las zonas del mapa solicitadas.</p>
+
+    <h2>Protección de datos</h2>
+    <p>La aplicación de producción se comunica con la API de Tracket mediante HTTPS. Los datos de sesión y el identificador de instalación se guardan en el almacenamiento seguro del dispositivo. Los permisos de usuario controlan el acceso a los módulos y a los registros de la empresa.</p>
+
+    <h2>Conservación y eliminación</h2>
+    <p>La cola local conserva los puntos pendientes hasta que se sincronizan. La aplicación retira de la cola los puntos confirmados por el servidor y elimina los puntos rechazados de más de 30 días durante la limpieza de la cola. Los registros sincronizados se conservan mientras sean necesarios para gestionar la cuenta y el historial operativo de la empresa o para cumplir obligaciones legales aplicables.</p>
+    <p>Para solicitar acceso, corrección o eliminación de tu cuenta o de datos asociados, <a href={requestLink}>envía una solicitud de privacidad a Kioneva</a>. Indica tu empresa, el correo asociado a tu cuenta y los datos que quieres consultar, corregir o eliminar. Podemos verificar tu identidad y coordinar la solicitud con el administrador de tu empresa. Si algún registro debe conservarse por una obligación aplicable, te indicaremos qué información se conserva y por qué.</p>
+  </article>
+</Layout>
+
+<style>
+  .privacy { max-width: 800px; }
+  .privacy h1 { max-width: 19ch; font-size: clamp(2.3rem, 6vw, 4.35rem); }
+  .privacy h2 { margin-block: 34px 10px; font-size: clamp(1.25rem, 3vw, 1.65rem); letter-spacing: -.025em; }
+  .privacy p, .privacy li { line-height: 1.75; color: var(--muted); }
+  .privacy p { margin-block: 12px; }
+  .privacy ul { list-style: disc; padding-inline-start: 1.4rem; }
+  .privacy li + li { margin-top: 8px; }
+  .privacy strong { color: var(--ink); }
+  .privacy a { color: var(--teal); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .back-link { font-size: .9rem; font-weight: 600; }
+</style>

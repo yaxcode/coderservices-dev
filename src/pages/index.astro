@@ -10,15 +10,9 @@ const services = [
   {"icon": "/icons/design.svg", "title": "UI/UX Design", "description": "Diseño de interfaces intuitivas y experiencias de usuario centradas en la accesibilidad y el rendimiento.", "tags": ["Diseño responsive", "Prototipado", "Design systems"]},
   {"icon": "/icons/devops.svg", "title": "DevOps y Cloud", "description": "CI/CD, contenedores, orquestación y despliegue en la nube con AWS, GCP y Azure.", "tags": ["Docker y Kubernetes", "CI/CD", "Cloud"]},
 ];
-const projects = [
-  {"title": "E-commerce Platform", "description": "Plataforma de comercio electrónico con pasarela de pagos, gestión de inventario y panel administrativo.", "tags": ["React", "Node.js", "PostgreSQL"]},
-  {"title": "Fitness App", "description": "Aplicación móvil para seguimiento de entrenamientos, nutrición y progreso personal con sincronización en la nube.", "tags": ["React Native", "Firebase"]},
-  {"title": "Analytics Dashboard", "description": "Dashboard de análisis en tiempo real con visualizaciones interactivas y reportes automatizados.", "tags": ["Vue.js", "Node.js", "MongoDB"]},
-];
-const projectTypes = ['Comercio digital', 'Aplicación móvil', 'Analítica de datos'];
 ---
 
-<Layout>
+<Layout contactForm>
   <section class="shell hero" id="inicio" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="eyebrow">Estudio de desarrollo digital · Panamá</p>
@@ -26,7 +20,7 @@ const projectTypes = ['Comercio digital', 'Aplicación móvil', 'Analítica de d
       <p class="hero-description">Creamos sitios web, aplicaciones móviles y sistemas de datos para empresas.</p>
       <div class="hero-actions">
         <a class="button button-primary" href="#contacto">Iniciar un proyecto <span aria-hidden="true">↗</span></a>
-        <a class="button button-secondary" href="#proyectos">Ver proyectos <span aria-hidden="true">↓</span></a>
+        <a class="button button-secondary" href="/proyectos/">Ver proyectos <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -63,18 +57,11 @@ const projectTypes = ['Comercio digital', 'Aplicación móvil', 'Analítica de d
       <div class="section-heading">
         <h2 id="projects-title">Proyectos seleccionados</h2>
       </div>
-      <div class="project-grid">
-        {projects.map(({ title, description, tags }, index) => (
-          <article class="project-card">
-            <div class="project-copy">
-              <p class="eyebrow">{projectTypes[index]}</p>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <ul class="tags" role="list">{tags.map((tag) => <li>{tag}</li>)}</ul>
-            </div>
-          </article>
-        ))}
-      </div>
+      <article class="project-card project-copy">
+        <p class="eyebrow">Aplicación móvil</p>
+        <h3><a href="/proyectos/#tracket">Tracket <span aria-hidden="true">↗</span></a></h3>
+        <p>Gestión empresarial y rastreo de flotas, con clientes, agenda, atenciones e inventario en una sola aplicación.</p>
+      </article>
     </div>
   </section>
 
