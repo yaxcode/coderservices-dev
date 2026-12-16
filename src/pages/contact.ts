@@ -1,108 +1,37 @@
-import nodemailer from 'nodemailer';
+import type { APIRoute } from 'astro';
 
-export async function POST({ request }) {
-  const turnstileToken = request.headers.get('cf-turnstile-token');
-
-  if (!turnstileToken) {
-    return new Response(JSON.stringify({ error: 'Token de verificación requerido' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+export const POST: APIRoute = async ({ request }) => {
+  const token = request.headers.get('cf-turnstile-token');
+  if (!token || token.length > 2048) {
+    return Response.json({ error: 'Verificación de seguridad requerida' }, { status: 400 });
   }
 
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
-    return new Response(
-      JSON.stringify({ error: 'El servidor de correo no está configurado. Contacta al administrador.' }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
-  }
-
-  let payload;
+  let payload: unknown;
   try {
     payload = await request.json();
   } catch {
-    return new Response(JSON.stringify({ error: 'Datos inválidos' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  const { name, email, phone, projectType, message } = payload;
-
-  if (!name || !email || !message) {
-    return new Response(JSON.stringify({ error: 'Faltan campos requeridos' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  const transporter = nodemailer.createTransporter({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: {
-      user: SMTP_USER,
-      pass: SMTP_PASS,
-    },
-  });
-
-  const turnstileSiteKey = process.env.TURNSTILE_SECRET_KEY;
-  if (turnstileSiteKey) {
-    const verification = await fetch(
-      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-      {
-        method: 'POST',
-        body: new URLSearchParams({
-          secret: turnstileSiteKey,
-          response: turnstileToken,
-        }),
-      }
-    );
-    const verificationData = await verification.json();
-    if (!verificationData.success) {
-      return new Response(
-        JSON.stringify({ error: 'Verificación de seguridad fallida' }),
-        {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      );
-    }
+    return Response.json({ error: 'Datos inválidos' }, { status: 400 });
   }
 
   try {
-    await transporter.sendMail({
-      from: `"${name}" <${email}>`,
-      to: SMTP_USER,
-      subject: `Nuevo mensaje de contacto - ${projectType || 'General'}`,
-      text: `
-Nombre: ${name}
-Email: ${email}
-Teléfono: ${phone || 'No proporcionado'}
-Tipo de proyecto: ${projectType || 'No especificado'}
-
-Mensaje:
-${message}
-      `.trim(),
-      replyTo: email,
-    });
-
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
+    const url = new URL('/contact', process.env.CONTACT_API_URL || import.meta.env.CONTACT_API_URL || 'https://core.kioneva.com');
+    const response = await fetch(url, {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...Object(payload), turnstileToken: token }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(20000),
     });
+
+    if (response.ok) return Response.json({ success: true });
+    if (response.status === 400 || response.status === 403) {
+      return Response.json({ error: 'Revisa los datos y completa la verificación de seguridad.' }, { status: response.status });
+    }
+
+    console.error('El backend de contacto devolvió el estado', response.status);
   } catch {
-    return new Response(
-      JSON.stringify({ error: 'No se pudo enviar el mensaje. Inténtalo de nuevo.' }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    console.error('No se pudo contactar al backend de contacto');
   }
-}
+
+  return Response.json({ error: 'No se pudo enviar el mensaje. Inténtalo de nuevo.' }, { status: 502 });
+};

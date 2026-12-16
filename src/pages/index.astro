@@ -120,7 +120,7 @@ const services = [
         let turnstileToken = null;
         let turnstileWidgetId = null;
 
-        const siteKey = '0x4AAAAAAEEKTkogKPyc4IPT';
+        const siteKey = '0x4AAAAAAGts01jaMh2fmP6V';
         const COOLDOWN_MS = 5 * 60 * 1000;
         const LAST_SENT_KEY = 'contact_last_sent_at';
 
@@ -161,6 +161,7 @@ const services = [
           if (window.turnstile && document.getElementById('turnstile-container')) {
             turnstileWidgetId = window.turnstile.render('#turnstile-container', {
               sitekey: siteKey,
+              action: 'contact',
               size: "flexible",
               callback: (token) => {
                 turnstileToken = token;
@@ -241,15 +242,15 @@ const services = [
               contactFeedback.classList.remove('text-neutral-600', 'dark:text-neutral-300');
               contactFeedback.classList.add('text-green-600', 'dark:text-green-400');
               contactForm.reset();
-              if (window.turnstile && turnstileWidgetId !== null) {
-                window.turnstile.reset(turnstileWidgetId);
-              }
-              turnstileToken = null;
             } catch (error) {
               contactFeedback.textContent = 'Hubo un error al enviar el mensaje. Por favor, inténtalo de nuevo.';
               contactFeedback.classList.remove('text-neutral-600', 'dark:text-neutral-300');
               contactFeedback.classList.add('text-red-600', 'dark:text-red-400');
             } finally {
+              turnstileToken = null;
+              if (window.turnstile && turnstileWidgetId !== null) {
+                window.turnstile.reset(turnstileWidgetId);
+              }
               updateSubmitState();
             }
           });
