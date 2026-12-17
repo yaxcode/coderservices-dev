@@ -1,0 +1,604 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { tracketFetch } from '../../../lib/tracket';
+
+interface PlanLimit {
+  maxFleets?: number | null;
+  maxDevices?: number | null;
+  maxUsers?: number | null;
+  maxWarehouses?: number | null;
+}
+
+interface PlanModule {
+  key: string;
+  label: string;
+}
+
+interface TracketPlan {
+  key: string;
+  name: string;
+  description?: string | null;
+  currency?: string;
+  monthlyPriceCents?: number | null;
+  yearlyPriceCents?: number | null;
+  purchaseAvailable?: boolean;
+  limits?: PlanLimit | null;
+  modules?: PlanModule[];
+}
+
+let plans: TracketPlan[] = [];
+let loadError = '';
+
+try {
+  const response = await tracketFetch('/public/plans', {
+    headers: { accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  plans = Array.isArray(data.items) ? data.items : [];
+} catch {
+  loadError = 'No pudimos cargar los planes en este momento. Intenta nuevamente más tarde.';
+}
+
+const purchasable = plans.filter(
+  (plan) =>
+    plan.purchaseAvailable !== false &&
+    (plan.monthlyPriceCents != null || plan.yearlyPriceCents != null),
+);
+
+function formatPrice(cents: number | null | undefined, currency?: string) {
+  if (cents == null) return null;
+  return new Intl.NumberFormat('es-PA', {
+    style: 'currency',
+    currency: currency || 'USD',
+  }).format(cents / 100);
+}
+
+function limitLabels(limit?: PlanLimit | null) {
+  const parts: string[] = [];
+  if (limit?.maxFleets != null) {
+    parts.push(`${limit.maxFleets} ${limit.maxFleets === 1 ? 'flota' : 'flotas'}`);
+  }
+  if (limit?.maxDevices != null) {
+    parts.push(`${limit.maxDevices} ${limit.maxDevices === 1 ? 'dispositivo' : 'dispositivos'}`);
+  }
+  if (limit?.maxUsers != null) {
+    parts.push(`${limit.maxUsers} ${limit.maxUsers === 1 ? 'usuario' : 'usuarios'}`);
+  }
+  if (limit?.maxWarehouses != null) {
+    parts.push(`${limit.maxWarehouses} ${limit.maxWarehouses === 1 ? 'almacén' : 'almacenes'}`);
+  }
+  return parts.length > 0 ? parts : ['Sin límite definido'];
+}
+
+const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
+---
+
+<Layout
+  title="Tracket · Planes y precios | Kioneva"
+  description="Elige el plan de Tracket para tu empresa: rastreo de flotas, clientes, agenda, atenciones, inventario y garantías. Contrata en línea."
+>
+  <section class="shell section plans-page" aria-labelledby="plans-title">
+    <a class="back-link" href="/proyectos/#tracket">← Volver a Tracket</a>
+
+    <div class="plans-hero">
+      <p class="eyebrow">Tracket · Planes para empresas</p>
+      <h1 id="plans-title">Elige el plan de <em>Tracket</em> para tu empresa</h1>
+      <p class="plans-intro">
+        Controla el rastreo de tus dispositivos, la operación de tu taller y tu inventario desde una sola aplicación.
+        Elige el paquete que mejor se adapte a tu negocio y completa tus datos para contratarlo.
+      </p>
+      <div class="plans-hero-actions">
+        <a class="button button-primary" href="#adquirir">Adquirir un plan <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="/#contacto">Hablar con Kioneva</a>
+      </div>
+    </div>
+
+    {loadError && (
+      <div class="plans-notice is-error" role="alert">{loadError}</div>
+    )}
+
+    {!loadError && purchasable.length === 0 && plans.length > 0 && (
+      <div class="plans-notice" role="status">
+        Los planes están en configuración y todavía no tienen precio publicado.
+        <a href="/#contacto">Escríbenos</a> para cotizar el plan de tu empresa.
+      </div>
+    )}
+
+    {!loadError && plans.length === 0 && (
+      <div class="plans-notice" role="status">
+        Todavía no hay planes disponibles. <a href="/#contacto">Contáctanos</a> para más información.
+      </div>
+    )}
+
+    {plans.length > 0 && (
+      <div class="plans-grid" aria-label="Planes disponibles">
+        {plans.map((plan) => {
+          const monthly = formatPrice(plan.monthlyPriceCents, plan.currency);
+          const yearly = formatPrice(plan.yearlyPriceCents, plan.currency);
+          const available =
+            plan.purchaseAvailable !== false &&
+            (plan.monthlyPriceCents != null || plan.yearlyPriceCents != null);
+          return (
+            <article
+              class="plan-card"
+              data-plan-card={plan.key}
+              aria-labelledby={`plan-${plan.key}`}
+            >
+              <div class="plan-card-head">
+                <p class="eyebrow">Plan</p>
+                <h2 id={`plan-${plan.key}`}>{plan.name}</h2>
+              </div>
+
+              <div class="plan-prices">
+                {monthly && (
+                  <p class="plan-price">
+                    <strong>{monthly}</strong>
+                    <span> / mes</span>
+                  </p>
+                )}
+                {yearly && (
+                  <p class="plan-price">
+                    <strong>{yearly}</strong>
+                    <span> / año</span>
+                  </p>
+                )}
+                {!monthly && !yearly && (
+                  <p class="plan-price is-pending">Precio por definir</p>
+                )}
+              </div>
+
+              {plan.description && <p class="plan-description">{plan.description}</p>}
+
+              <div class="plan-list-block">
+                <p class="plan-list-label">Módulos incluidos</p>
+                <ul class="tags plan-tags" role="list">
+                  {(plan.modules ?? []).map((module) => (
+                    <li>{module.label || module.key}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="plan-list-block">
+                <p class="plan-list-label">Límites</p>
+                <ul class="plan-limits">
+                  {limitLabels(plan.limits).map((label) => (
+                    <li>{label}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="plan-actions">
+                {available ? (
+                  <button
+                    type="button"
+                    class="button button-primary"
+                    data-plan-key={plan.key}
+                  >
+                    Elegir plan <span aria-hidden="true">↗</span>
+                  </button>
+                ) : (
+                  <a class="button button-secondary" href="/#contacto">
+                    Consultar <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    )}
+
+    <div class="purchase-section" id="adquirir" aria-labelledby="purchase-title">
+      <div class="contact-panel purchase-panel">
+        <div class="contact-intro">
+          <p class="eyebrow">Contratar</p>
+          <h2 id="purchase-title">Adquiere tu plan de Tracket</h2>
+          <p>
+            Completa los datos de tu empresa y del administrador. Al confirmar, te llevaremos al pago seguro de
+            Tilopay o registraremos tu solicitud para coordinar la activación.
+          </p>
+
+          <div class="selected-plan" aria-live="polite">
+            <p class="plan-list-label">Plan seleccionado</p>
+            <p id="selected-plan-name" class="selected-plan-name">Selecciona un plan para continuar</p>
+            <p id="selected-plan-details" class="selected-plan-details"></p>
+            <p id="selected-plan-price" class="selected-plan-price"></p>
+          </div>
+
+          <p class="purchase-help">
+            ¿Tienes dudas? <a href="/#contacto">Escríbenos</a> y te ayudamos a elegir.
+          </p>
+        </div>
+
+        <form id="purchase-form" class="contact-form purchase-form" novalidate>
+          <input type="hidden" id="plan-key" name="planKey" />
+
+          <div class="field-row">
+            <div>
+              <label for="companyName">Empresa</label>
+              <input
+                type="text"
+                id="companyName"
+                name="companyName"
+                required
+                maxlength="160"
+                placeholder="Nombre de tu empresa"
+              />
+            </div>
+            <div>
+              <label for="legalName">Razón social (opcional)</label>
+              <input
+                type="text"
+                id="legalName"
+                name="legalName"
+                maxlength="200"
+                placeholder="Razón social"
+              />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label for="adminName">Nombre del administrador</label>
+              <input
+                type="text"
+                id="adminName"
+                name="adminName"
+                required
+                maxlength="100"
+                placeholder="Nombre"
+              />
+            </div>
+            <div>
+              <label for="adminLastname">Apellido (opcional)</label>
+              <input
+                type="text"
+                id="adminLastname"
+                name="adminLastname"
+                maxlength="100"
+                placeholder="Apellido"
+              />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label for="adminEmail">Correo del administrador</label>
+              <input
+                type="email"
+                id="adminEmail"
+                name="adminEmail"
+                required
+                maxlength="100"
+                placeholder="tu@empresa.com"
+              />
+            </div>
+            <div>
+              <label for="phone">Teléfono (opcional)</label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                maxlength="40"
+                placeholder="+507 6000-0000"
+              />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label for="billingAddress">Dirección de facturación (opcional)</label>
+              <input
+                type="text"
+                id="billingAddress"
+                name="billingAddress"
+                maxlength="200"
+                placeholder="Calle, edificio, local"
+              />
+            </div>
+            <div>
+              <label for="billingCity">Ciudad (opcional)</label>
+              <input
+                type="text"
+                id="billingCity"
+                name="billingCity"
+                maxlength="100"
+                placeholder="Panamá"
+              />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label for="billingCycle">Periodicidad</label>
+              <select id="billing-cycle" name="billingCycle" required disabled>
+                <option value="">Elige un plan primero</option>
+              </select>
+            </div>
+            <div>
+              <label for="notes">Notas (opcional)</label>
+              <input
+                type="text"
+                id="notes"
+                name="notes"
+                maxlength="500"
+                placeholder="Comentario para el equipo"
+              />
+            </div>
+          </div>
+
+          <button
+            class="button button-primary"
+            type="submit"
+            id="purchase-submit"
+            disabled
+          >
+            Continuar con la compra
+          </button>
+          <p id="purchase-feedback" class="purchase-feedback hidden" role="status"></p>
+        </form>
+
+        <div id="purchase-confirmation" class="purchase-confirmation" hidden>
+          <p class="eyebrow">Solicitud recibida</p>
+          <h3>Tu solicitud fue registrada</h3>
+          <p>
+            Referencia: <strong id="confirmation-reference"></strong>
+          </p>
+          <p id="confirmation-message">
+            Nuestro equipo revisará tu solicitud y se pondrá en contacto contigo para completar la activación.
+          </p>
+          <a class="button button-secondary" href="/proyectos/tracket/planes/">Volver a los planes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="plans-data" set:html={plansJson}></script>
+  <script is:inline>
+    const plansNode = document.getElementById('plans-data');
+    const plans = plansNode ? JSON.parse(plansNode.textContent || '[]') : [];
+    const plansByKey = new Map(plans.map((plan) => [plan.key, plan]));
+
+    const form = document.getElementById('purchase-form');
+    const planKeyInput = document.getElementById('plan-key');
+    const cycleSelect = document.getElementById('billing-cycle');
+    const submitButton = document.getElementById('purchase-submit');
+    const feedback = document.getElementById('purchase-feedback');
+    const confirmation = document.getElementById('purchase-confirmation');
+    const selectedName = document.getElementById('selected-plan-name');
+    const selectedDetails = document.getElementById('selected-plan-details');
+    const selectedPrice = document.getElementById('selected-plan-price');
+    const section = document.getElementById('adquirir');
+
+    let selectedPlan = null;
+
+    function formatPrice(cents, currency) {
+      if (cents == null) return '';
+      return new Intl.NumberFormat('es-PA', {
+        style: 'currency',
+        currency: currency || 'USD',
+      }).format(cents / 100);
+    }
+
+    function cycleLabel(cycle) {
+      return cycle === 'yearly' ? 'Anual' : 'Mensual';
+    }
+
+    function selectedCents(plan, cycle) {
+      return cycle === 'yearly' ? plan.yearlyPriceCents : plan.monthlyPriceCents;
+    }
+
+    function updatePriceSummary() {
+      if (!selectedPlan) {
+        selectedPrice.textContent = '';
+        return;
+      }
+      const cycle = cycleSelect.value;
+      const cents = selectedCents(selectedPlan, cycle);
+      selectedPrice.textContent = cents == null
+        ? ''
+        : `${formatPrice(cents, selectedPlan.currency)} · ${cycleLabel(cycle)}`;
+    }
+
+    function selectPlan(key) {
+      const plan = plansByKey.get(key);
+      if (!plan) return;
+
+      const hasMonthly = plan.monthlyPriceCents != null;
+      const hasYearly = plan.yearlyPriceCents != null;
+      if (!hasMonthly && !hasYearly) return;
+
+      selectedPlan = plan;
+      planKeyInput.value = plan.key;
+
+      document.querySelectorAll('[data-plan-card]').forEach((card) => {
+        card.classList.toggle('is-selected', card.dataset.planCard === plan.key);
+      });
+      document.querySelectorAll('[data-plan-key]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.planKey === plan.key));
+      });
+
+      cycleSelect.innerHTML = '';
+      if (hasMonthly) {
+        const option = document.createElement('option');
+        option.value = 'monthly';
+        option.textContent = `Mensual · ${formatPrice(plan.monthlyPriceCents, plan.currency)}`;
+        cycleSelect.appendChild(option);
+      }
+      if (hasYearly) {
+        const option = document.createElement('option');
+        option.value = 'yearly';
+        option.textContent = `Anual · ${formatPrice(plan.yearlyPriceCents, plan.currency)}`;
+        cycleSelect.appendChild(option);
+      }
+      cycleSelect.disabled = false;
+
+      selectedName.textContent = plan.name;
+      const moduleLabels = (plan.modules || []).map((module) => module.label || module.key);
+      selectedDetails.textContent = plan.description || moduleLabels.join(' · ');
+      updatePriceSummary();
+      submitButton.disabled = false;
+      hideFeedback();
+
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function hideFeedback() {
+      feedback.classList.add('hidden');
+      feedback.textContent = '';
+      feedback.classList.remove('is-error', 'is-success');
+    }
+
+    function showFeedback(message, type) {
+      feedback.textContent = message;
+      feedback.classList.remove('hidden', 'is-error', 'is-success');
+      feedback.classList.add(type === 'error' ? 'is-error' : 'is-success');
+    }
+
+    function errorMessage(data) {
+      const raw = data && (data.message ?? data.error);
+      if (Array.isArray(raw)) return raw.join(' ');
+      return typeof raw === 'string' && raw.trim()
+        ? raw
+        : 'No se pudo crear la orden. Revisa los datos e inténtalo de nuevo.';
+    }
+
+    function fieldValue(name) {
+      const element = form.elements.namedItem(name);
+      return element && 'value' in element ? String(element.value).trim() : '';
+    }
+
+    document.querySelectorAll('[data-plan-key]').forEach((button) => {
+      button.addEventListener('click', () => selectPlan(button.dataset.planKey || ''));
+    });
+
+    cycleSelect.addEventListener('change', updatePriceSummary);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!selectedPlan) {
+        showFeedback('Selecciona un plan antes de continuar.', 'error');
+        return;
+      }
+      if (!form.reportValidity()) return;
+
+      hideFeedback();
+      submitButton.disabled = true;
+      const originalLabel = submitButton.textContent;
+      submitButton.textContent = 'Procesando…';
+
+      const payload = {
+        planKey: selectedPlan.key,
+        billingCycle: fieldValue('billingCycle'),
+        companyName: fieldValue('companyName'),
+        adminName: fieldValue('adminName'),
+        adminEmail: fieldValue('adminEmail'),
+      };
+      for (const name of [
+        'legalName',
+        'adminLastname',
+        'phone',
+        'billingAddress',
+        'billingCity',
+        'notes',
+      ]) {
+        const value = fieldValue(name);
+        if (value) payload[name] = value;
+      }
+
+      try {
+        const response = await fetch('/api/purchase-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(errorMessage(data));
+        }
+        if (data && typeof data.checkoutUrl === 'string' && data.checkoutUrl) {
+          window.location.assign(data.checkoutUrl);
+          return;
+        }
+        confirmation.hidden = false;
+        form.hidden = true;
+        document.getElementById('confirmation-reference').textContent = data?.reference || '';
+        document.getElementById('confirmation-message').textContent = data?.manualReviewRequired
+          ? 'Registramos tu solicitud. Nuestro equipo se pondrá en contacto contigo para coordinar el pago y la activación de tu empresa.'
+          : 'Tu orden fue registrada. Te contactaremos para completar la activación.';
+      } catch (error) {
+        showFeedback(error instanceof Error ? error.message : 'No se pudo procesar la compra.', 'error');
+        submitButton.disabled = false;
+        submitButton.textContent = originalLabel;
+      }
+    });
+  </script>
+
+  <style>
+    .plans-page { padding-top: 38px; }
+    .back-link { font-size: .9rem; font-weight: 600; color: var(--muted); }
+    .back-link:hover { color: var(--teal); }
+    .plans-hero { max-width: 760px; margin-block: 26px 42px; }
+    .plans-hero h1 { max-width: 16ch; font-size: clamp(2.5rem, 5.6vw, 4.8rem); }
+    .plans-hero h1 em { color: var(--teal); font-style: normal; }
+    .plans-intro { max-width: 64ch; color: var(--muted); line-height: 1.7; }
+    .plans-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .plans-notice {
+      margin-bottom: 24px; padding: 16px 18px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--soft); color: var(--muted);
+    }
+    .plans-notice.is-error { border-color: var(--coral); color: var(--coral); }
+    .plans-notice a { color: var(--teal); font-weight: 700; text-decoration: underline; }
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 18px; align-items: stretch;
+    }
+    .plan-card {
+      display: flex; flex-direction: column; gap: 16px; padding: 22px;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .plan-card.is-selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px var(--teal);
+    }
+    .plan-card-head h2 { margin-top: 4px; font-size: clamp(1.6rem, 2.6vw, 2.2rem); letter-spacing: -.04em; }
+    .plan-prices { display: grid; gap: 3px; }
+    .plan-price { margin: 0; color: var(--ink); }
+    .plan-price strong { font-size: 1.55rem; letter-spacing: -.035em; }
+    .plan-price span { color: var(--muted); font-size: .85rem; }
+    .plan-price.is-pending { color: var(--muted); font-weight: 700; }
+    .plan-description { margin: 0; color: var(--muted); line-height: 1.6; font-size: .92rem; }
+    .plan-list-block { display: grid; gap: 7px; }
+    .plan-list-label { margin: 0; color: var(--teal); font-size: .71rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .plan-tags { margin: 0; }
+    .plan-limits { margin: 0; padding-inline-start: 1.1rem; color: var(--muted); font-size: .9rem; line-height: 1.6; list-style: disc; }
+    .plan-actions { margin-top: auto; padding-top: 4px; }
+    .plan-actions .button { width: 100%; }
+    .purchase-section { margin-top: 46px; }
+    .purchase-panel { align-items: start; }
+    .selected-plan {
+      margin-top: 22px; padding: 15px; border: 1px dashed var(--line); border-radius: 10px;
+      background: var(--soft);
+    }
+    .selected-plan-name { margin: 6px 0 3px; font-weight: 700; font-size: 1.05rem; }
+    .selected-plan-details { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+    .selected-plan-price { margin: 8px 0 0; color: var(--teal); font-weight: 700; }
+    .purchase-help { margin-top: 16px; font-size: .88rem; color: var(--muted); }
+    .purchase-help a { color: var(--teal); font-weight: 700; text-decoration: underline; }
+    .purchase-feedback { margin: 0; padding: 11px 12px; border-radius: 8px; font-size: .88rem; line-height: 1.5; }
+    .purchase-feedback.hidden { display: none; }
+    .purchase-feedback.is-error { background: color-mix(in srgb, var(--coral) 12%, transparent); color: var(--coral); }
+    .purchase-feedback.is-success { background: color-mix(in srgb, var(--teal) 12%, transparent); color: var(--teal); }
+    .purchase-confirmation { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+    .purchase-confirmation h3 { margin: 5px 0 10px; font-size: 1.5rem; letter-spacing: -.035em; }
+    .purchase-confirmation p { color: var(--muted); line-height: 1.6; }
+    .purchase-confirmation strong { color: var(--ink); }
+    @media (max-width: 560px) {
+      .plan-card { padding: 17px; }
+    }
+  </style>
+</Layout>

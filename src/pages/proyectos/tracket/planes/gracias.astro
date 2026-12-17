@@ -1,0 +1,210 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+
+const reference = (Astro.url.searchParams.get('reference') ?? '').trim();
+const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
+---
+
+<Layout
+  title="Resultado de tu compra · Tracket | Kioneva"
+  description="Consulta el estado de tu compra de un plan de Tracket."
+>
+  <section class="shell section result-page" aria-labelledby="result-title">
+    <a class="back-link" href="/proyectos/tracket/planes/">← Volver a los planes</a>
+
+    <div class="result-card" id="result-card" data-reference={reference} data-status={statusParam}>
+      <p class="eyebrow">Tracket · Planes</p>
+      <h1 id="result-title">Estado de tu compra</h1>
+
+      <div id="result-content" aria-live="polite">
+        <p id="result-message" class="result-message">
+          {reference ? 'Consultando el estado de tu orden…' : 'No encontramos una referencia de orden en este enlace.'}
+        </p>
+        <dl id="result-details" class="result-details" hidden>
+          <div>
+            <dt>Referencia</dt>
+            <dd id="result-reference"></dd>
+          </div>
+          <div>
+            <dt>Plan</dt>
+            <dd id="result-plan"></dd>
+          </div>
+          <div>
+            <dt>Periodicidad</dt>
+            <dd id="result-cycle"></dd>
+          </div>
+          <div>
+            <dt>Monto</dt>
+            <dd id="result-amount"></dd>
+          </div>
+          <div>
+            <dt>Fecha</dt>
+            <dd id="result-created"></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="button button-secondary" id="result-refresh" hidden>
+          Actualizar estado
+        </button>
+        <a class="button button-primary" href="/proyectos/tracket/planes/">
+          Volver a los planes
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const card = document.getElementById('result-card');
+    const reference = (card?.dataset.reference || '').trim();
+    const messageEl = document.getElementById('result-message');
+    const detailsEl = document.getElementById('result-details');
+    const refreshButton = document.getElementById('result-refresh');
+    const referenceEl = document.getElementById('result-reference');
+    const planEl = document.getElementById('result-plan');
+    const cycleEl = document.getElementById('result-cycle');
+    const amountEl = document.getElementById('result-amount');
+    const createdEl = document.getElementById('result-created');
+
+    let attempts = 0;
+    let pollTimer = null;
+
+    function formatPrice(cents, currency) {
+      if (cents == null) return '—';
+      return new Intl.NumberFormat('es-PA', {
+        style: 'currency',
+        currency: currency || 'USD',
+      }).format(cents / 100);
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '—';
+      return new Intl.DateTimeFormat('es-PA', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(date);
+    }
+
+    function cycleLabel(cycle) {
+      if (cycle === 'yearly') return 'Anual';
+      if (cycle === 'monthly') return 'Mensual';
+      return '—';
+    }
+
+    function setStatusTone(tone) {
+      card.classList.remove('is-success', 'is-pending', 'is-error');
+      if (tone) card.classList.add(tone);
+    }
+
+    function renderOrder(order) {
+      detailsEl.hidden = false;
+      referenceEl.textContent = order.reference || '—';
+      planEl.textContent = order.planName || '—';
+      cycleEl.textContent = cycleLabel(order.billingCycle);
+      amountEl.textContent = formatPrice(order.amountCents, order.currency);
+      createdEl.textContent = formatDate(order.createdAt);
+
+      if (order.status === 'activated') {
+        setStatusTone('is-success');
+        messageEl.textContent =
+          'Pago confirmado y plan activado. Revisa tu correo: recibirás un código para crear tu contraseña e iniciar sesión en Tracket.';
+        refreshButton.hidden = true;
+        return false;
+      }
+      if (order.status === 'pending_payment') {
+        setStatusTone('is-pending');
+        messageEl.textContent = order.manualReviewRequired
+          ? 'Tu solicitud fue registrada. Nuestro equipo revisará el pago y activará tu empresa; te contactaremos por correo.'
+          : 'Estamos esperando la confirmación del pago de Tilopay. Esta página se actualizará automáticamente.';
+        refreshButton.hidden = false;
+        return true;
+      }
+      if (order.status === 'failed') {
+        setStatusTone('is-error');
+        messageEl.textContent = 'El pago no se completó. Puedes volver a los planes e intentarlo de nuevo.';
+        refreshButton.hidden = true;
+        return false;
+      }
+      if (order.status === 'canceled') {
+        setStatusTone('is-error');
+        messageEl.textContent = 'La orden fue cancelada.';
+        refreshButton.hidden = true;
+        return false;
+      }
+      if (order.status === 'expired') {
+        setStatusTone('is-error');
+        messageEl.textContent = 'La orden venció sin completarse.';
+        refreshButton.hidden = true;
+        return false;
+      }
+      setStatusTone('');
+      messageEl.textContent = 'Consultando el estado de tu orden…';
+      refreshButton.hidden = false;
+      return false;
+    }
+
+    async function loadOrder() {
+      if (!reference) return;
+      refreshButton.disabled = true;
+      try {
+        const response = await fetch(`/api/purchase-orders/${encodeURIComponent(reference)}`);
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          setStatusTone('is-error');
+          messageEl.textContent =
+            response.status === 404
+              ? 'No encontramos esta orden. Verifica el enlace o escríbenos.'
+              : (data && (data.message || data.error)) || 'No pudimos consultar la orden.';
+          return;
+        }
+        const shouldPoll = renderOrder(data);
+        if (shouldPoll && attempts < 36) {
+          attempts += 1;
+          if (pollTimer) clearTimeout(pollTimer);
+          pollTimer = setTimeout(loadOrder, 5000);
+        }
+      } catch {
+        setStatusTone('is-error');
+        messageEl.textContent = 'No pudimos consultar la orden. Intenta actualizar en unos instantes.';
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    if (reference) {
+      refreshButton.addEventListener('click', loadOrder);
+      loadOrder();
+    } else {
+      setStatusTone('is-error');
+    }
+  </script>
+
+  <style>
+    .result-page { padding-top: 38px; }
+    .back-link { font-size: .9rem; font-weight: 600; color: var(--muted); }
+    .back-link:hover { color: var(--teal); }
+    .result-card {
+      max-width: 720px; margin: 34px auto 0; padding: clamp(22px, 5vw, 42px);
+      border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+    }
+    .result-card h1 { margin-top: 6px; font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -.05em; }
+    .result-card.is-success { border-color: var(--teal); }
+    .result-card.is-error { border-color: var(--coral); }
+    .result-message { margin: 18px 0 0; color: var(--muted); line-height: 1.7; font-size: 1rem; }
+    .result-card.is-success .result-message { color: var(--teal); font-weight: 600; }
+    .result-card.is-error .result-message { color: var(--coral); }
+    .result-details {
+      margin: 22px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 20px; padding: 18px; border-radius: 10px; background: var(--soft);
+    }
+    .result-details dt { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; }
+    .result-details dd { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    @media (max-width: 560px) {
+      .result-details { grid-template-columns: 1fr; }
+    }
+  </style>
+</Layout>
