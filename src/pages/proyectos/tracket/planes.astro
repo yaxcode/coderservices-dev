@@ -102,8 +102,8 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         Elige el paquete que mejor se adapte a tu negocio y completa tus datos para contratarlo.
       </p>
       <div class="plans-hero-actions">
-        <a class="button button-primary" href="#adquirir">Adquirir un plan <span aria-hidden="true">↗</span></a>
-        <a class="button button-secondary" href="#renovar">Renovar mi plan</a>
+        <a class="button button-primary" href="#adquirir" data-open-tab="purchase">Adquirir un plan <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="#renovar" data-open-tab="renewal">Renovar mi plan</a>
         <a class="button button-secondary" href="/#contacto">Hablar con Kioneva</a>
       </div>
     </div>
@@ -214,8 +214,37 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
       </div>
     )}
 
-    <div class="purchase-section" id="adquirir" aria-labelledby="purchase-title">
-      <div class="contact-panel purchase-panel">
+    <div class="purchase-section" id="adquirir">
+      <div class="purchase-tabs" role="tablist" aria-label="Adquirir o renovar un plan">
+        <button
+          type="button"
+          class="purchase-tab is-active"
+          id="tab-purchase"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-purchase"
+          data-open-tab="purchase"
+        >
+          <span class="purchase-tab-kicker">Nuevo cliente</span>
+          <span class="purchase-tab-title">Adquirir un plan</span>
+        </button>
+        <button
+          type="button"
+          class="purchase-tab"
+          id="tab-renewal"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-renewal"
+          data-open-tab="renewal"
+          tabindex="-1"
+        >
+          <span class="purchase-tab-kicker">Ya soy cliente</span>
+          <span class="purchase-tab-title">Renovar mi plan</span>
+        </button>
+      </div>
+
+      <div id="panel-purchase" class="purchase-tab-panel" role="tabpanel" aria-labelledby="tab-purchase">
+        <div class="contact-panel purchase-panel">
         <div class="contact-intro">
           <p class="eyebrow">Contratar</p>
           <h2 id="purchase-title">Adquiere tu plan de Tracket</h2>
@@ -378,10 +407,10 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
           <a class="button button-secondary" href="/proyectos/tracket/planes/">Volver a los planes</a>
         </div>
       </div>
-    </div>
+      </div>
 
-    <div class="purchase-section" id="renovar" aria-labelledby="renewal-title">
-      <div class="contact-panel purchase-panel">
+      <div id="panel-renewal" class="purchase-tab-panel" role="tabpanel" aria-labelledby="tab-renewal" hidden>
+        <div class="contact-panel purchase-panel">
         <div class="contact-intro">
           <p class="eyebrow">Renovar</p>
           <h2 id="renewal-title">Renueva el plan de tu empresa</h2>
@@ -454,6 +483,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
             Nuestro equipo revisará el pago y reactivará tu plan.
           </p>
         </div>
+        </div>
       </div>
     </div>
   </section>
@@ -470,18 +500,26 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     let renewalTurnstileToken = null;
     let renewalWidgetId = null;
 
-    function renderTurnstileWidgets() {
+    const tabButtons = Array.from(document.querySelectorAll('[data-open-tab]'));
+    const purchaseTabButton = document.getElementById('tab-purchase');
+    const renewalTabButton = document.getElementById('tab-renewal');
+    const purchasePanel = document.getElementById('panel-purchase');
+    const renewalPanel = document.getElementById('panel-renewal');
+    let activeTab = 'purchase';
+
+    function ensureTurnstileWidget(tab) {
       if (!window.turnstile) return;
-      if (purchaseWidgetId === null && document.getElementById('purchase-turnstile')) {
-        purchaseWidgetId = window.turnstile.render('#purchase-turnstile', {
-          sitekey: TURNSTILE_SITE_KEY,
-          action: 'tracket_purchase',
-          callback: (token) => { purchaseTurnstileToken = token; },
-          'error-callback': () => { purchaseTurnstileToken = null; },
-          'expired-callback': () => { purchaseTurnstileToken = null; },
-        });
-      }
-      if (renewalWidgetId === null && document.getElementById('renewal-turnstile')) {
+      if (tab === 'purchase') {
+        if (purchaseWidgetId === null && document.getElementById('purchase-turnstile')) {
+          purchaseWidgetId = window.turnstile.render('#purchase-turnstile', {
+            sitekey: TURNSTILE_SITE_KEY,
+            action: 'tracket_purchase',
+            callback: (token) => { purchaseTurnstileToken = token; },
+            'error-callback': () => { purchaseTurnstileToken = null; },
+            'expired-callback': () => { purchaseTurnstileToken = null; },
+          });
+        }
+      } else if (renewalWidgetId === null && document.getElementById('renewal-turnstile')) {
         renewalWidgetId = window.turnstile.render('#renewal-turnstile', {
           sitekey: TURNSTILE_SITE_KEY,
           action: 'tracket_purchase',
@@ -492,11 +530,41 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
       }
     }
 
-    if (window.turnstile) {
-      renderTurnstileWidgets();
-    } else {
-      window.addEventListener('load', renderTurnstileWidgets);
+    function renderActiveTurnstile() {
+      ensureTurnstileWidget(activeTab);
     }
+
+    if (window.turnstile) {
+      renderActiveTurnstile();
+    } else {
+      window.addEventListener('load', renderActiveTurnstile);
+    }
+
+    function setActiveTab(tab, options = {}) {
+      activeTab = tab === 'renewal' ? 'renewal' : 'purchase';
+      const showingRenewal = activeTab === 'renewal';
+      if (purchasePanel) purchasePanel.hidden = showingRenewal;
+      if (renewalPanel) renewalPanel.hidden = !showingRenewal;
+      for (const button of [purchaseTabButton, renewalTabButton]) {
+        if (!button) continue;
+        const selected = button.dataset.openTab === activeTab;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      }
+      renderActiveTurnstile();
+      if (options.scroll) {
+        const target = document.getElementById('adquirir');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    tabButtons.forEach((button) => {
+      button.addEventListener('click', (event) => {
+        if (button.tagName === 'A') event.preventDefault();
+        setActiveTab(button.dataset.openTab || 'purchase', { scroll: true });
+      });
+    });
 
     function resetPurchaseTurnstile() {
       purchaseTurnstileToken = null;
@@ -592,6 +660,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
       updatePriceSummary();
       submitButton.disabled = false;
       hideFeedback();
+      setActiveTab('purchase');
 
       if (section) {
         section.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -728,6 +797,19 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     if (renewalEmail && prefillEmail) renewalEmail.value = prefillEmail;
     if (renewalReference && prefillReference) renewalReference.value = prefillReference;
 
+    const fromRenewalLink =
+      Boolean(prefillEmail && prefillReference) ||
+      window.location.hash === '#renovar';
+    setActiveTab(fromRenewalLink ? 'renewal' : 'purchase');
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#renovar') {
+        setActiveTab('renewal', { scroll: true });
+      } else if (window.location.hash === '#adquirir') {
+        setActiveTab('purchase', { scroll: true });
+      }
+    });
+
     function hideRenewalFeedback() {
       renewalFeedback.classList.add('hidden');
       renewalFeedback.textContent = '';
@@ -844,6 +926,28 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     .plan-actions { margin-top: auto; padding-top: 4px; }
     .plan-actions .button { width: 100%; }
     .purchase-section { margin-top: 46px; scroll-margin-top: 90px; }
+    .purchase-tabs {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      max-width: 620px; margin-bottom: 14px;
+    }
+    .purchase-tab {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); color: var(--ink); cursor: pointer; text-align: left;
+      transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+    .purchase-tab:hover { border-color: var(--teal); }
+    .purchase-tab.is-active {
+      border-color: var(--teal);
+      background: color-mix(in srgb, var(--teal) 9%, var(--surface));
+      box-shadow: 0 0 0 1px var(--teal);
+    }
+    .purchase-tab-kicker {
+      color: var(--teal); font-size: .68rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .purchase-tab-title { font-size: 1rem; font-weight: 700; }
+    .purchase-tab-panel[hidden] { display: none; }
     .turnstile-slot { min-height: 65px; margin: 4px 0 6px; }
     .purchase-panel { align-items: start; }
     .selected-plan {
