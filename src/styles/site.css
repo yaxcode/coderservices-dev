@@ -3,16 +3,22 @@
 
 :root {
   color-scheme: light;
-  --bg: #f8f7f2;
-  --surface: #fff;
-  --soft: #efeee7;
-  --ink: #182728;
-  --muted: #4b646a;
-  --teal: #006d68;
-  --coral: #aa4936;
-  --line: #d6d9cf;
-  --button: #08746d;
-  --button-text: #fff;
+  --bg: #f4f7fc;
+  --surface: #ffffff;
+  --soft: #e8f0fb;
+  --ink: #0b1b36;
+  --muted: #4a5f7d;
+  /* Azul de acento. Se conserva el nombre --teal por compatibilidad con las páginas existentes. */
+  --teal: #1d4ed8;
+  --blue-deep: #0b2b6b;
+  --blue-mid: #2563eb;
+  --blue-light: #60a5fa;
+  --blue-soft: #dbeafe;
+  --coral: #b5472f;
+  --line: #cfdbee;
+  --button: #1d4ed8;
+  --button-text: #ffffff;
+  --shadow-soft: 0 24px 60px rgba(15, 45, 110, .12);
   font-family: "Inter", system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
@@ -21,16 +27,21 @@
 
 :root.dark {
   color-scheme: dark;
-  --bg: #161b1c;
-  --surface: #1b2223;
-  --soft: #1f2727;
-  --ink: #eefbf9;
-  --muted: #b0c5c7;
-  --teal: #66e6d2;
-  --coral: #ffae99;
-  --line: #374746;
-  --button: #66e6d2;
-  --button-text: #182728;
+  --bg: #081120;
+  --surface: #0f1b31;
+  --soft: #132240;
+  --ink: #edf4ff;
+  --muted: #a9bcda;
+  --teal: #7db6ff;
+  --blue-deep: #041029;
+  --blue-mid: #3b82f6;
+  --blue-light: #93c5fd;
+  --blue-soft: #16305a;
+  --coral: #ffad99;
+  --line: #253a5e;
+  --button: #7db6ff;
+  --button-text: #081120;
+  --shadow-soft: 0 24px 60px rgba(0, 0, 0, .35);
 }
 
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }

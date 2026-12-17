@@ -4,16 +4,16 @@ import Layout from '../../layouts/Layout.astro';
 export const prerender = true;
 
 const features = [
-  { title: 'Rastreo de flotas', description: 'Consulta la ubicación de tus dispositivos y revisa el historial de viajes y recorridos.' },
-  { title: 'Clientes', description: 'Busca clientes y consulta su información en una ficha individual.' },
-  { title: 'Agenda', description: 'Programa citas y organiza técnicos y horarios de atención.' },
-  { title: 'Atenciones', description: 'Registra los servicios realizados y los materiales consumidos del inventario.' },
-  { title: 'Inventario', description: 'Controla el stock, consulta movimientos y agrega fotos de los productos.' },
-  { title: 'Administración', description: 'Gestiona empresas, módulos y usuarios con acceso según su función.' },
+  { title: 'Clientes y pacientes', description: 'Centraliza fichas, búsqueda y seguimiento de cada cliente o paciente.' },
+  { title: 'Agenda y citas', description: 'Organiza horarios, profesionales y recursos desde un solo calendario.' },
+  { title: 'Atenciones y consultas', description: 'Registra servicios, consumos y el cierre de cada atención.' },
+  { title: 'Inventario e insumos', description: 'Controla stock, movimientos, productos y reposición.' },
+  { title: 'Equipo y administración', description: 'Gestiona usuarios, roles, permisos y módulos según la función de cada persona.' },
+  { title: 'Rastreo de flotas (opcional)', description: 'Si tu operación lo necesita, suma dispositivos, viajes, ubicación y recorridos.' },
 ];
 ---
 
-<Layout title="Proyectos | Kioneva" description="Conoce Tracket, la aplicación de Kioneva para gestionar y rastrear las operaciones de tu empresa.">
+<Layout title="Proyectos | Kioneva" description="Conoce Tracket, la aplicación de Kioneva para gestionar clientes, agenda, atenciones, inventario y la operación diaria de tu negocio.">
   <section class="shell section" aria-labelledby="projects-title">
     <h1 id="projects-title">Proyectos</h1>
     <article class="project-detail" id="tracket" aria-labelledby="tracket-title">
@@ -22,7 +22,7 @@ const features = [
         <div>
           <p class="eyebrow">Android · Versión 1.0.1</p>
           <h2 id="tracket-title">Tracket</h2>
-          <p class="project-description">Tracket reúne el rastreo de flotas y la gestión de operaciones de tu empresa. Desde la misma aplicación puedes consultar recorridos, coordinar citas y técnicos, registrar atenciones y controlar los materiales usados en cada servicio.</p>
+          <p class="project-description">Tracket reúne en una sola aplicación la gestión diaria de tu negocio: clientes y pacientes, agenda, atenciones, inventario, equipo y administración. Está pensado para talleres, consultorios y empresas de servicios. Si además necesitas rastreo de flotas, lo integra como una capacidad opcional dentro de la misma plataforma.</p>
           <div class="project-actions">
             <a class="button button-primary" href="/proyectos/tracket/planes/">Ver planes y adquirir <span aria-hidden="true">↗</span></a>
             <a class="button button-secondary" href="/proyectos/tracket/privacidad/">Política de privacidad <span aria-hidden="true">↗</span></a>
