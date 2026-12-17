@@ -48,6 +48,9 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
         <button type="button" class="button button-secondary" id="result-refresh" hidden>
           Actualizar estado
         </button>
+        <button type="button" class="button button-primary" id="result-resend" hidden>
+          Reenviar correo de activación
+        </button>
         <a class="button button-primary" href="/proyectos/tracket/planes/">
           Volver a los planes
         </a>
@@ -61,6 +64,7 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
     const messageEl = document.getElementById('result-message');
     const detailsEl = document.getElementById('result-details');
     const refreshButton = document.getElementById('result-refresh');
+    const resendButton = document.getElementById('result-resend');
     const referenceEl = document.getElementById('result-reference');
     const planEl = document.getElementById('result-plan');
     const cycleEl = document.getElementById('result-cycle');
@@ -101,6 +105,7 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
 
     function renderOrder(order) {
       detailsEl.hidden = false;
+      resendButton.hidden = true;
       referenceEl.textContent = order.reference || '—';
       planEl.textContent = order.planName || '—';
       cycleEl.textContent = cycleLabel(order.billingCycle);
@@ -113,6 +118,7 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
           ? 'Pago confirmado y plan activado. Te enviamos un correo con los datos de tu compra y el enlace para crear tu contraseña.'
           : 'Pago confirmado y plan activado. Si no recibes el correo de activación, escríbenos a info@kioneva.com para enviarte los datos de acceso.';
         refreshButton.hidden = true;
+        resendButton.hidden = false;
         return false;
       }
       if (order.status === 'pending_payment') {
@@ -145,6 +151,38 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
       messageEl.textContent = 'Consultando el estado de tu orden…';
       refreshButton.hidden = false;
       return false;
+    }
+
+    if (resendButton) {
+      resendButton.addEventListener('click', async () => {
+        if (!reference) return;
+        resendButton.disabled = true;
+        const original = resendButton.textContent;
+        resendButton.textContent = 'Enviando…';
+        try {
+          const response = await fetch('/api/resend-activation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) {
+            throw new Error(
+              (data && (data.message || data.error)) ||
+                'No se pudo reenviar el correo de activación.',
+            );
+          }
+          messageEl.textContent = data?.message ||
+            'Correo de activación reenviado. Revisa tu bandeja de entrada y spam.';
+        } catch (error) {
+          messageEl.textContent = error instanceof Error
+            ? error.message
+            : 'No se pudo reenviar el correo de activación.';
+        } finally {
+          resendButton.disabled = false;
+          resendButton.textContent = original;
+        }
+      });
     }
 
     async function loadOrder() {
