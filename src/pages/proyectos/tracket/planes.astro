@@ -71,6 +71,18 @@ function limitLabels(limit?: PlanLimit | null) {
   return parts.length > 0 ? parts : ['Sin límite definido'];
 }
 
+function yearlySavingLabel(plan: TracketPlan) {
+  const monthly = plan.monthlyPriceCents;
+  const yearly = plan.yearlyPriceCents;
+  if (monthly == null || yearly == null || monthly <= 0) return null;
+  const annualAtMonthly = monthly * 12;
+  if (yearly >= annualAtMonthly) return null;
+  const savedMonths = Math.round(((annualAtMonthly - yearly) / monthly) * 10) / 10;
+  if (savedMonths >= 1.5 && savedMonths <= 2.5) return 'Ahorra 2 meses';
+  const percent = Math.round(((annualAtMonthly - yearly) / annualAtMonthly) * 100);
+  return `Ahorra ${percent}%`;
+}
+
 const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
 ---
 
@@ -92,6 +104,11 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         <a class="button button-primary" href="#adquirir">Adquirir un plan <span aria-hidden="true">↗</span></a>
         <a class="button button-secondary" href="/#contacto">Hablar con Kioneva</a>
       </div>
+    </div>
+
+    <div class="plans-promo">
+      <span class="plans-promo-badge">Promoción de lanzamiento</span>
+      <span>Precios accesibles por tiempo limitado. Elige el plan anual y ahorra 2 meses.</span>
     </div>
 
     {loadError && (
@@ -126,7 +143,10 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
               aria-labelledby={`plan-${plan.key}`}
             >
               <div class="plan-card-head">
-                <p class="eyebrow">Plan</p>
+                <div class="plan-card-topline">
+                  <p class="eyebrow">Plan</p>
+                  {available && <span class="plan-promo-badge">Promo lanzamiento</span>}
+                </div>
                 <h2 id={`plan-${plan.key}`}>{plan.name}</h2>
               </div>
 
@@ -145,6 +165,9 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
                 )}
                 {!monthly && !yearly && (
                   <p class="plan-price is-pending">Precio por definir</p>
+                )}
+                {yearlySavingLabel(plan) && (
+                  <p class="plan-saving">{yearlySavingLabel(plan)}</p>
                 )}
               </div>
 
@@ -546,6 +569,18 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     .plans-hero h1 em { color: var(--teal); font-style: normal; }
     .plans-intro { max-width: 64ch; color: var(--muted); line-height: 1.7; }
     .plans-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .plans-promo {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin-bottom: 20px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--line));
+      border-radius: 10px; background: color-mix(in srgb, var(--teal) 8%, var(--surface));
+      color: var(--ink); font-size: .9rem; line-height: 1.5;
+    }
+    .plans-promo-badge, .plan-promo-badge {
+      display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px;
+      background: var(--teal); color: #fff; font-size: .68rem; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+    }
+    .plan-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .plans-notice {
       margin-bottom: 24px; padding: 16px 18px; border: 1px solid var(--line);
       border-radius: 10px; background: var(--soft); color: var(--muted);
@@ -571,6 +606,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     .plan-price strong { font-size: 1.55rem; letter-spacing: -.035em; }
     .plan-price span { color: var(--muted); font-size: .85rem; }
     .plan-price.is-pending { color: var(--muted); font-weight: 700; }
+    .plan-saving { margin: 4px 0 0; color: var(--teal); font-size: .82rem; font-weight: 700; }
     .plan-description { margin: 0; color: var(--muted); line-height: 1.6; font-size: .92rem; }
     .plan-list-block { display: grid; gap: 7px; }
     .plan-list-label { margin: 0; color: var(--teal); font-size: .71rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
