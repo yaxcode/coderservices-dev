@@ -8,11 +8,61 @@ const techs = [
   { name: 'Docker', logo: '/icons/docker.svg' },
   { name: 'GraphQL', logo: '/icons/graphql.svg' },
 ];
-
 ---
 
-<ul class="tech-list" role="list">
-  {techs.map(({name, logo}) => (
-    <li><img src={logo} alt="" width="23" height="23" loading="lazy" />{name}</li>
-  ))}
-</ul>
+<div class="tech-marquee" aria-label="Tecnologías con las que trabajamos">
+  <div class="tech-track">
+    {[0, 1].map((group) => (
+      <ul class="tech-group" role="list" aria-hidden={group === 1 ? 'true' : undefined}>
+        {techs.map(({ name, logo }) => (
+          <li><img src={logo} alt="" width="22" height="22" loading="lazy" />{name}</li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .tech-marquee {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .tech-track {
+    display: flex;
+    width: max-content;
+    animation: tech-marquee 32s linear infinite;
+    will-change: transform;
+  }
+  .tech-marquee:hover .tech-track,
+  .tech-marquee:focus-within .tech-track { animation-play-state: paused; }
+  .tech-group {
+    display: flex;
+    align-items: center;
+    gap: clamp(26px, 4vw, 54px);
+    margin: 0;
+    padding: 0 clamp(26px, 4vw, 54px) 0 0;
+    list-style: none;
+  }
+  .tech-group li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: .88rem;
+    font-weight: 600;
+  }
+  .tech-group img { width: 22px; height: 22px; object-fit: contain; }
+  :global(.dark) .tech-group img { filter: brightness(1.15); }
+  @keyframes tech-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tech-track { animation: none; }
+    .tech-marquee { overflow-x: auto; }
+  }
+</style>

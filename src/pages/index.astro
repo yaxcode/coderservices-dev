@@ -14,10 +14,10 @@ const services = [
 const slides = [
   {
     theme: 'management',
-    label: '01 · Gestión empresarial',
-    title: 'Todo tu negocio en una sola plataforma.',
-    description: 'Centraliza clientes, agenda, atenciones, inventario y equipo en un sistema pensado para operar mejor cada día.',
-    points: ['Clientes y pacientes', 'Agenda, atenciones e inventario', 'Equipo, roles y permisos'],
+    label: 'Tracket · Gestión empresarial',
+    title: 'Menos planillas, más control de tu operación.',
+    description: 'Tracket reúne clientes, agenda, atenciones e inventario en una app sencilla para el día a día de talleres, consultorios y empresas de servicios.',
+    points: ['Clientes y pacientes en una sola ficha', 'Agenda y atenciones conectadas', 'Inventario e insumos al día'],
     cta: 'Conocer Tracket',
     href: '/proyectos/#tracket',
     secondary: 'Ver planes',
@@ -25,10 +25,10 @@ const slides = [
   },
   {
     theme: 'web',
-    label: '02 · Presencia digital',
-    title: 'Webs y plataformas que hacen crecer tu negocio.',
-    description: 'Diseñamos experiencias rápidas, claras y enfocadas en conversión: desde tu landing page hasta portales y comercio electrónico.',
-    points: ['Landing pages de alto impacto', 'E-commerce y portales', 'Optimización de rendimiento y SEO'],
+    label: 'Desarrollo web',
+    title: 'Una web clara, rápida y fácil de mantener.',
+    description: 'Trabajamos sitios y plataformas que explican bien lo que haces y facilitan que un cliente te contacte o compre, sin complicar tu día a día.',
+    points: ['Landing pages y sitios corporativos', 'Tiendas y portales a medida', 'Buen rendimiento y SEO técnico'],
     cta: 'Quiero mi web',
     href: '#contacto',
     secondary: 'Ver servicios',
@@ -36,10 +36,10 @@ const slides = [
   },
   {
     theme: 'mobile',
-    label: '03 · Operación móvil',
-    title: 'Apps móviles para tu equipo y tus clientes.',
-    description: 'Lleva tu operación a iOS y Android con aplicaciones estables, intuitivas y conectadas con tus procesos.',
-    points: ['Apps nativas y multiplataforma', 'Experiencias fluidas en campo', 'Integración con tus sistemas'],
+    label: 'Apps móviles',
+    title: 'Apps hechas para el trabajo real, no solo para verse bien.',
+    description: 'Diseñamos aplicaciones para iOS y Android pensando en quien las usa todos los días: menos pasos, mejor información y estabilidad.',
+    points: ['Apps nativas o multiplataforma', 'Pensadas para campo y oficina', 'Integradas con tus sistemas'],
     cta: 'Hablemos de tu app',
     href: '#contacto',
     secondary: 'Ver proyectos',
@@ -91,48 +91,36 @@ const productFeatures = [
               <div class="hero-panel-brand">
                 <span class="hero-panel-logo">K</span>
                 <div>
-                  <strong>Panel de operación</strong>
-                  <span>Resumen de tu negocio</span>
+                  <strong>Tracket</strong>
+                  <span>Vista general de tu negocio</span>
                 </div>
               </div>
-              <span class="hero-status"><i></i> En línea</span>
+              <span class="hero-status"><i></i> Activo</span>
             </div>
-            <div class="hero-metrics">
-              <div class="hero-metric">
-                <span>Ingresos del mes</span>
-                <strong>$24,850</strong>
-                <small>+18% vs. mes anterior</small>
-              </div>
-              <div class="hero-metric">
-                <span>Clientes activos</span>
-                <strong>128</strong>
-                <small>+12 nuevos este mes</small>
-              </div>
+            <div class="hero-modules">
+              <div class="hero-module"><span class="hero-module-dot"></span><div><strong>Clientes</strong><small>Fichas y seguimiento</small></div></div>
+              <div class="hero-module"><span class="hero-module-dot"></span><div><strong>Agenda</strong><small>Citas y recursos</small></div></div>
+              <div class="hero-module"><span class="hero-module-dot"></span><div><strong>Atenciones</strong><small>Servicios y consumos</small></div></div>
+              <div class="hero-module"><span class="hero-module-dot"></span><div><strong>Inventario</strong><small>Stock y movimientos</small></div></div>
             </div>
-            <div class="hero-chart">
-              <div class="hero-chart-head"><span>Actividad semanal</span><span>+24%</span></div>
-              <div class="hero-bars">
-                <i style="height: 38%"></i>
-                <i style="height: 55%"></i>
-                <i style="height: 46%"></i>
-                <i style="height: 72%"></i>
-                <i style="height: 61%"></i>
-                <i style="height: 86%"></i>
-                <i style="height: 78%"></i>
-              </div>
+            <div class="hero-today">
+              <div class="hero-today-head"><span>Agenda de hoy</span><span>3 citas</span></div>
+              <div class="hero-today-row"><time>09:00</time><div><strong>Revisión general</strong><small>Taller · Bahía 1</small></div></div>
+              <div class="hero-today-row"><time>10:30</time><div><strong>Consulta de seguimiento</strong><small>Consultorio · Sala 2</small></div></div>
+              <div class="hero-today-row"><time>12:00</time><div><strong>Entrega y cierre</strong><small>Recepción</small></div></div>
             </div>
             <div class="hero-panel-foot">
-              <span><i class="hero-dot hero-dot-a"></i> Citas confirmadas</span>
-              <span><i class="hero-dot hero-dot-b"></i> Inventario al día</span>
+              <span><i class="hero-dot hero-dot-a"></i> Datos de tu empresa</span>
+              <span><i class="hero-dot hero-dot-b"></i> Roles y permisos</span>
             </div>
           </div>
           <div class="hero-float hero-float-a">
             <span class="hero-float-icon">✓</span>
-            <div><strong>Agenda organizada</strong><small>Sin dobles reservas</small></div>
+            <div><strong>Agenda y atenciones</strong><small>Conectadas en una app</small></div>
           </div>
           <div class="hero-float hero-float-b">
             <span class="hero-float-icon">↗</span>
-            <div><strong>Más control</strong><small>Decisiones con datos</small></div>
+            <div><strong>Inventario e insumos</strong><small>Stock y movimientos</small></div>
           </div>
         </div>
       </div>
@@ -205,11 +193,11 @@ const productFeatures = [
                       <div class="home-slide-visual" aria-hidden="true">
                         {slide.theme === 'management' && (
                           <div class="mock-window mock-dashboard">
-                            <div class="mock-window-bar"><span></span><span></span><span></span><small>Panel de gestión</small></div>
+                            <div class="mock-window-bar"><span></span><span></span><span></span><small>Tracket · Vista general</small></div>
                             <div class="mock-stat-row">
                               <div><small>Clientes</small><strong>128</strong></div>
-                              <div><small>Atenciones</small><strong>42</strong></div>
-                              <div><small>Stock</small><strong>96%</strong></div>
+                              <div><small>Citas hoy</small><strong>6</strong></div>
+                              <div><small>Stock bajo</small><strong>3</strong></div>
                             </div>
                             <div class="mock-chart-bars">
                               <i style="height: 42%"></i><i style="height: 65%"></i><i style="height: 52%"></i>
@@ -221,7 +209,7 @@ const productFeatures = [
                         )}
                         {slide.theme === 'web' && (
                           <div class="mock-window mock-browser">
-                            <div class="mock-window-bar"><span></span><span></span><span></span><small>tuempresa.com</small></div>
+                            <div class="mock-window-bar"><span></span><span></span><span></span><small>tu-negocio.com</small></div>
                             <div class="mock-web-hero"><span></span><span></span><span class="mock-web-button"></span></div>
                             <div class="mock-web-grid">
                               <div></div><div></div><div></div>
@@ -232,7 +220,7 @@ const productFeatures = [
                           <div class="mock-phone">
                             <div class="mock-phone-notch"></div>
                             <div class="mock-phone-head"><span></span><span></span></div>
-                            <div class="mock-phone-card"><strong>Hoy</strong><small>4 tareas activas</small></div>
+                            <div class="mock-phone-card"><strong>Hoy</strong><small>3 citas · 1 en curso</small></div>
                             <div class="mock-phone-row"><i></i><span></span></div>
                             <div class="mock-phone-row"><i></i><span></span></div>
                             <div class="mock-phone-row"><i></i><span></span></div>
@@ -625,36 +613,38 @@ const productFeatures = [
     font-size: .7rem; font-weight: 700;
   }
   .hero-status i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
-  .hero-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .hero-metric {
-    display: grid; gap: 5px;
-    padding: 15px;
+  .hero-modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hero-module {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--soft) 52%, var(--surface));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--soft) 42%, var(--surface));
   }
-  .hero-metric span { color: var(--muted); font-size: .74rem; font-weight: 600; }
-  .hero-metric strong { font-size: 1.55rem; letter-spacing: -.04em; }
-  .hero-metric small { color: var(--teal); font-size: .7rem; font-weight: 700; }
-  .hero-chart {
+  .hero-module-dot {
+    flex: none;
+    width: 8px; height: 8px; margin-top: 5px;
+    border-radius: 50%;
+    background: var(--blue-mid);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue-mid) 14%, transparent);
+  }
+  .hero-module strong { display: block; font-size: .82rem; line-height: 1.2; }
+  .hero-module small { display: block; margin-top: 2px; color: var(--muted); font-size: .68rem; }
+  .hero-today {
     margin-top: 12px;
-    padding: 15px;
+    padding: 14px 15px;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--surface);
   }
-  .hero-chart-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .74rem; font-weight: 600; }
-  .hero-chart-head span:last-child { color: var(--teal); font-weight: 800; }
-  .hero-bars { display: flex; align-items: flex-end; gap: 9px; height: 112px; margin-top: 13px; }
-  .hero-bars i {
-    flex: 1;
-    border-radius: 6px 6px 3px 3px;
-    background: linear-gradient(180deg, var(--blue-light), var(--blue-mid));
-    opacity: .88;
-  }
-  .hero-bars i:nth-child(4), .hero-bars i:nth-child(6) {
-    background: linear-gradient(180deg, #1d4ed8, #0b2b6b);
-  }
+  .hero-today-head { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--muted); font-size: .74rem; font-weight: 600; }
+  .hero-today-head span:last-child { color: var(--teal); font-weight: 700; }
+  .hero-today-row { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+  .hero-today-row time { flex: none; width: 42px; color: var(--teal); font-size: .72rem; font-weight: 700; }
+  .hero-today-row strong { display: block; font-size: .8rem; line-height: 1.25; }
+  .hero-today-row small { display: block; margin-top: 2px; color: var(--muted); font-size: .68rem; }
   .hero-panel-foot { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; color: var(--muted); font-size: .72rem; font-weight: 600; }
   .hero-panel-foot span { display: inline-flex; align-items: center; gap: 7px; }
   .hero-dot { width: 8px; height: 8px; border-radius: 50%; }
@@ -774,7 +764,7 @@ const productFeatures = [
   .home-carousel-track {
     display: flex;
     width: max-content;
-    animation: home-carousel-scroll 48s linear infinite;
+    animation: home-carousel-scroll 56s linear infinite;
     will-change: transform;
   }
   .home-carousel:hover .home-carousel-track,
@@ -787,71 +777,71 @@ const productFeatures = [
     align-items: center;
     gap: clamp(24px, 4vw, 54px);
     width: min(1180px, calc(100vw - 96px));
-    min-height: 420px;
-    padding: clamp(26px, 5vw, 56px);
+    min-height: 400px;
+    padding: clamp(28px, 5vw, 54px);
     overflow: hidden;
-    border-radius: 26px;
-    color: #fff;
-    background: linear-gradient(135deg, #071f4d 0%, #0f3d91 50%, #1d4ed8 100%);
-    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    color: var(--ink);
+    background: linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--blue-soft) 46%, var(--surface)) 100%);
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--blue-deep) 8%, transparent);
   }
   .home-slide::before {
     content: '';
     position: absolute;
-    width: 420px; height: 420px;
-    right: -110px; top: -160px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(147, 197, 253, .44), transparent 68%);
+    inset: 0 0 auto auto;
+    width: 46%; height: 100%;
+    background: radial-gradient(circle at 72% 34%, color-mix(in srgb, var(--blue-light) 18%, transparent), transparent 64%);
     pointer-events: none;
   }
   .home-slide::after {
     content: '';
     position: absolute;
-    width: 300px; height: 300px;
-    left: -130px; bottom: -170px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(96, 165, 250, .28), transparent 70%);
-    pointer-events: none;
+    left: clamp(28px, 5vw, 54px);
+    top: 0;
+    width: 64px; height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(90deg, var(--blue-mid), var(--blue-light));
   }
-  .home-slide.is-web { background: linear-gradient(135deg, #04173d 0%, #0b3a8f 55%, #2563eb 100%); }
-  .home-slide.is-mobile { background: linear-gradient(135deg, #0a2a66 0%, #1748b4 52%, #3b82f6 100%); }
+  .home-slide.is-web { background: linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--blue-soft) 30%, var(--surface)) 100%); }
+  .home-slide.is-mobile { background: linear-gradient(135deg, color-mix(in srgb, var(--blue-soft) 32%, var(--surface)) 0%, var(--surface) 100%); }
   .home-slide-copy { position: relative; z-index: 1; min-width: 0; }
   .home-slide-label {
     display: inline-flex;
     padding: 6px 10px;
-    border: 1px solid rgba(191, 219, 254, .35);
+    border: 1px solid color-mix(in srgb, var(--teal) 22%, var(--line));
     border-radius: 999px;
-    background: rgba(255, 255, 255, .08);
-    color: #bfdbfe;
-    font-size: .7rem;
+    background: color-mix(in srgb, var(--teal) 7%, var(--surface));
+    color: var(--teal);
+    font-size: .69rem;
     font-weight: 700;
-    letter-spacing: .1em;
+    letter-spacing: .08em;
     text-transform: uppercase;
   }
   .home-slide h3 {
-    margin: 16px 0 14px;
-    max-width: 18ch;
-    font-size: clamp(2rem, 3.8vw, 3.35rem);
-    line-height: 1.04;
+    margin: 15px 0 13px;
+    max-width: 19ch;
+    font-size: clamp(1.95rem, 3.5vw, 3.15rem);
+    line-height: 1.06;
     letter-spacing: -.055em;
-    color: #fff;
+    color: var(--ink);
   }
   .home-slide-copy > p {
-    max-width: 51ch;
+    max-width: 52ch;
     margin: 0;
-    color: rgba(239, 246, 255, .84);
+    color: var(--muted);
     line-height: 1.68;
     font-size: .98rem;
   }
-  .home-slide-points { display: grid; gap: 8px; margin: 20px 0 24px; padding: 0; list-style: none; color: #eff6ff; font-size: .9rem; font-weight: 600; }
+  .home-slide-points { display: grid; gap: 8px; margin: 19px 0 23px; padding: 0; list-style: none; color: var(--ink); font-size: .89rem; font-weight: 600; }
   .home-slide-points li { display: flex; align-items: center; gap: 9px; }
   .home-slide-points li::before {
     content: '✓';
     display: grid; place-items: center;
     width: 20px; height: 20px;
     border-radius: 50%;
-    background: rgba(191, 219, 254, .2);
-    color: #bfdbfe;
+    background: color-mix(in srgb, var(--teal) 12%, transparent);
+    color: var(--teal);
     font-size: .72rem;
     font-weight: 800;
   }
@@ -859,25 +849,32 @@ const productFeatures = [
   .home-slide-link {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 10px 14px;
-    border-radius: 9px;
-    background: #fff;
-    color: #0b2b6b;
-    font-size: .86rem;
-    font-weight: 800;
+    border-radius: 8px;
+    background: var(--button);
+    color: var(--button-text);
+    font-size: .85rem;
+    font-weight: 700;
   }
-  .home-slide-link:hover { background: #dbeafe; }
-  .home-slide-link-soft { padding-inline: 4px; background: transparent; color: #dbeafe; }
-  .home-slide-link-soft:hover { background: transparent; color: #fff; text-decoration: underline; }
+  .home-slide-link:hover { background: color-mix(in srgb, var(--button) 86%, var(--ink)); }
+  .home-slide-link-soft {
+    padding: 8px 2px;
+    border-radius: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--teal) 45%, transparent);
+    background: transparent;
+    color: var(--teal);
+  }
+  .home-slide-link-soft:hover { background: transparent; color: var(--blue-deep); }
+  :global(.dark) .home-slide-link-soft:hover { color: var(--ink); }
   .home-slide-visual { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; }
 
   .mock-window {
-    width: min(100%, 330px);
+    width: min(100%, 322px);
     padding: 16px;
+    border: 1px solid #dbe7fa;
     border-radius: 16px;
-    background: rgba(255, 255, 255, .95);
+    background: #fff;
     color: #0b1b36;
-    box-shadow: 0 24px 60px rgba(2, 10, 30, .32);
-    transform: rotate(1.5deg);
+    box-shadow: 0 18px 42px rgba(11, 43, 107, .12);
   }
   .mock-window-bar { display: flex; align-items: center; gap: 5px; margin-bottom: 14px; }
   .mock-window-bar > span { width: 8px; height: 8px; border-radius: 50%; background: #bfdbfe; }
@@ -900,16 +897,15 @@ const productFeatures = [
   .mock-web-button { display: block; width: 78px; height: 20px; margin-top: 4px; border-radius: 6px; background: #fff; }
   .mock-web-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .mock-web-grid div { height: 58px; border-radius: 9px; background: #e8f0fb; border: 1px solid #cfdbee; }
-  .mock-browser { transform: rotate(-1.2deg); }
+  .mock-browser { width: min(100%, 336px); }
   .mock-phone {
     width: 190px;
     padding: 16px 14px 18px;
-    border: 5px solid #071f4d;
+    border: 5px solid #0b2b6b;
     border-radius: 28px;
     background: #fff;
     color: #0b1b36;
-    box-shadow: 0 24px 60px rgba(2, 10, 30, .32);
-    transform: rotate(1.8deg);
+    box-shadow: 0 18px 42px rgba(11, 43, 107, .14);
   }
   .mock-phone-notch { width: 52px; height: 8px; margin: 0 auto 14px; border-radius: 99px; background: #0b1b36; }
   .mock-phone-head { display: flex; justify-content: space-between; margin-bottom: 12px; }
@@ -1033,7 +1029,7 @@ const productFeatures = [
     .hero-float strong { font-size: .72rem; }
     .hero-float small { font-size: .63rem; }
     .hero-float-icon { width: 26px; height: 26px; }
-    .hero-metrics { grid-template-columns: 1fr; }
+    .hero-modules { grid-template-columns: 1fr; }
     .home-highlights { gap: 8px 14px; }
   }
 
