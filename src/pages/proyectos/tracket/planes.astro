@@ -382,6 +382,15 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
             </div>
           </div>
 
+          <label class="auto-renew-toggle" for="purchase-auto-renew">
+            <input type="checkbox" id="purchase-auto-renew" class="auto-renew-input" checked />
+            <span class="auto-renew-switch" aria-hidden="true"></span>
+            <span class="auto-renew-text">
+              <strong>Cobro recurrente automático</strong>
+              <span id="purchase-auto-renew-help">Se cobrará automáticamente cada mes con la tarjeta registrada en Tilopay. Puedes cancelar escribiéndonos a info@kioneva.com.</span>
+            </span>
+          </label>
+
           <div class="turnstile-slot" id="purchase-turnstile"></div>
 
           <button
@@ -464,6 +473,15 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
               </select>
             </div>
           </div>
+
+          <label class="auto-renew-toggle" for="renewal-auto-renew">
+            <input type="checkbox" id="renewal-auto-renew" class="auto-renew-input" checked />
+            <span class="auto-renew-switch" aria-hidden="true"></span>
+            <span class="auto-renew-text">
+              <strong>Cobro recurrente automático</strong>
+              <span id="renewal-auto-renew-help">Se cobrará automáticamente cada mes con la tarjeta registrada en Tilopay. Puedes cancelar escribiéndonos a info@kioneva.com.</span>
+            </span>
+          </label>
 
           <p id="renewal-current-plan" class="renewal-current-plan" hidden></p>
           <div id="renewal-plan-note" class="renewal-plan-note" hidden></div>
@@ -593,6 +611,32 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     const selectedDetails = document.getElementById('selected-plan-details');
     const selectedPrice = document.getElementById('selected-plan-price');
     const section = document.getElementById('adquirir');
+    const purchaseAutoRenew = document.getElementById('purchase-auto-renew');
+    const purchaseAutoRenewHelp = document.getElementById('purchase-auto-renew-help');
+    const renewalAutoRenew = document.getElementById('renewal-auto-renew');
+    const renewalAutoRenewHelp = document.getElementById('renewal-auto-renew-help');
+
+    function autoRenewHelpText(cycle, enabled) {
+      const period = cycle === 'yearly' ? 'cada año' : 'cada mes';
+      if (enabled) {
+        return 'Se cobrará automáticamente ' + period + ' con la tarjeta registrada en Tilopay. Puedes cancelar escribiéndonos a info@kioneva.com.';
+      }
+      return 'No se guardará tu tarjeta para cobros automáticos. Recibirás un aviso por correo ' + period + ' antes del vencimiento para renovar manualmente.';
+    }
+
+    function updatePurchaseAutoRenewHelp() {
+      if (!purchaseAutoRenew || !purchaseAutoRenewHelp) return;
+      updateAutoRenewHelp(purchaseAutoRenewHelp, cycleSelect ? cycleSelect.value : 'monthly', purchaseAutoRenew.checked);
+    }
+
+    function updateRenewalAutoRenewHelp() {
+      if (!renewalAutoRenew || !renewalAutoRenewHelp) return;
+      updateAutoRenewHelp(renewalAutoRenewHelp, renewalCycleSelect ? renewalCycleSelect.value : 'monthly', renewalAutoRenew.checked);
+    }
+
+    function updateAutoRenewHelp(element, cycle, enabled) {
+      element.textContent = autoRenewHelpText(cycle, enabled);
+    }
 
     let selectedPlan = null;
 
@@ -699,7 +743,11 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
       button.addEventListener('click', () => selectPlan(button.dataset.planKey || ''));
     });
 
-    cycleSelect.addEventListener('change', updatePriceSummary);
+    cycleSelect.addEventListener('change', () => {
+      updatePriceSummary();
+      updatePurchaseAutoRenewHelp();
+    });
+    if (purchaseAutoRenew) purchaseAutoRenew.addEventListener('change', updatePurchaseAutoRenewHelp);
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -725,6 +773,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         adminName: fieldValue('adminName'),
         adminEmail: fieldValue('adminEmail'),
         turnstileToken: purchaseTurnstileToken,
+        autoRenew: purchaseAutoRenew ? purchaseAutoRenew.checked : true,
       };
       for (const name of [
         'legalName',
@@ -899,9 +948,17 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     }
 
     if (renewalPlanSelect) renewalPlanSelect.addEventListener('change', updateRenewalSummary);
-    if (renewalCycleSelect) renewalCycleSelect.addEventListener('change', updateRenewalSummary);
+    if (renewalCycleSelect) {
+      renewalCycleSelect.addEventListener('change', () => {
+        updateRenewalSummary();
+        updateRenewalAutoRenewHelp();
+      });
+    }
+    if (renewalAutoRenew) renewalAutoRenew.addEventListener('change', updateRenewalAutoRenewHelp);
     if (renewalEmail) renewalEmail.addEventListener('change', loadRenewalPreview);
     if (renewalReference) renewalReference.addEventListener('change', loadRenewalPreview);
+    updatePurchaseAutoRenewHelp();
+    updateRenewalAutoRenewHelp();
 
     const urlParams = new URLSearchParams(window.location.search);
     const prefillEmail = (urlParams.get('email') || '').trim();
@@ -982,6 +1039,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
               planKey: renewalPlanSelect.value,
               billingCycle: renewalCycleSelect.value,
               turnstileToken: renewalTurnstileToken,
+              autoRenew: renewalAutoRenew ? renewalAutoRenew.checked : true,
             }),
           });
           const data = await response.json().catch(() => null);
@@ -1087,6 +1145,28 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     .purchase-tab-title { font-size: 1rem; font-weight: 700; }
     .purchase-tab-panel[hidden] { display: none; }
     .purchase-tab-panel:focus { outline: none; }
+    .auto-renew-toggle {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 4px 0 10px; padding: 13px 14px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--soft); cursor: pointer;
+    }
+    .auto-renew-input {
+      position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none;
+    }
+    .auto-renew-switch {
+      position: relative; flex: 0 0 auto; width: 42px; height: 24px; margin-top: 2px;
+      border-radius: 999px; background: var(--line); transition: background .2s ease;
+    }
+    .auto-renew-switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+      transition: transform .2s ease;
+    }
+    .auto-renew-input:checked + .auto-renew-switch { background: var(--teal); }
+    .auto-renew-input:checked + .auto-renew-switch::after { transform: translateX(18px); }
+    .auto-renew-input:focus-visible + .auto-renew-switch { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .auto-renew-text { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: .85rem; line-height: 1.45; }
+    .auto-renew-text strong { color: var(--ink); font-size: .92rem; }
     .renewal-current-plan {
       margin: 2px 0 8px; padding: 10px 12px; border-radius: 8px;
       border: 1px solid color-mix(in srgb, var(--teal) 25%, var(--line));

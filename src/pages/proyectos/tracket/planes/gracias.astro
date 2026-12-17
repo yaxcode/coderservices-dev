@@ -41,6 +41,10 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
             <dt>Fecha</dt>
             <dd id="result-created"></dd>
           </div>
+          <div id="result-recurring-row" hidden>
+            <dt>Cobro recurrente</dt>
+            <dd id="result-recurring"></dd>
+          </div>
         </dl>
       </div>
 
@@ -61,6 +65,7 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
   <script is:inline>
     const card = document.getElementById('result-card');
     const reference = (card?.dataset.reference || '').trim();
+    const statusParam = (card?.dataset.status || '').trim();
     const messageEl = document.getElementById('result-message');
     const detailsEl = document.getElementById('result-details');
     const refreshButton = document.getElementById('result-refresh');
@@ -70,6 +75,8 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
     const cycleEl = document.getElementById('result-cycle');
     const amountEl = document.getElementById('result-amount');
     const createdEl = document.getElementById('result-created');
+    const recurringRow = document.getElementById('result-recurring-row');
+    const recurringEl = document.getElementById('result-recurring');
 
     let attempts = 0;
     let pollTimer = null;
@@ -111,6 +118,14 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
       cycleEl.textContent = cycleLabel(order.billingCycle);
       amountEl.textContent = formatPrice(order.amountCents, order.currency);
       createdEl.textContent = formatDate(order.createdAt);
+      if (recurringRow && recurringEl) {
+        recurringRow.hidden = false;
+        recurringEl.textContent = order.autoRenew
+          ? (order.status === 'activated'
+              ? 'Activo (cargo automático con Tilopay)'
+              : 'Se activará al completar el registro en Tilopay')
+          : 'Manual (aviso por correo antes del vencimiento)';
+      }
 
       if (order.status === 'activated' && order.kind === 'renewal') {
         setStatusTone('is-success');
@@ -224,6 +239,10 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
     if (reference) {
       refreshButton.addEventListener('click', loadOrder);
       loadOrder();
+    } else if (statusParam === 'recurring') {
+      setStatusTone('is-pending');
+      messageEl.textContent =
+        'Tu suscripción recurrente fue registrada. Estamos confirmando el primer pago con Tilopay; en cuanto se confirme recibirás un correo con los datos de acceso y el comprobante.';
     } else {
       setStatusTone('is-error');
     }
