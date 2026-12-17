@@ -409,7 +409,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
       </div>
       </div>
 
-      <div id="panel-renewal" class="purchase-tab-panel" role="tabpanel" aria-labelledby="tab-renewal" hidden>
+      <div id="panel-renewal" class="purchase-tab-panel" role="tabpanel" aria-labelledby="tab-renewal" tabindex="-1" hidden>
         <div class="contact-panel purchase-panel">
         <div class="contact-intro">
           <p class="eyebrow">Renovar</p>
@@ -464,6 +464,9 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
               </select>
             </div>
           </div>
+
+          <p id="renewal-current-plan" class="renewal-current-plan" hidden></p>
+          <div id="renewal-plan-note" class="renewal-plan-note" hidden></div>
 
           <div class="turnstile-slot" id="renewal-turnstile"></div>
 
@@ -771,6 +774,10 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     const renewalConfirmation = document.getElementById('renewal-confirmation');
     const renewalEmail = document.getElementById('renewalEmail');
     const renewalReference = document.getElementById('renewalReference');
+    const renewalCurrentPlanEl = document.getElementById('renewal-current-plan');
+    const renewalPlanNote = document.getElementById('renewal-plan-note');
+    let renewalCurrent = null;
+    let renewalPreviewRequest = 0;
 
     if (renewalPlanSelect) {
       renewalPlanSelect.innerHTML = '';
@@ -782,6 +789,12 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         option.value = '';
         option.textContent = 'No hay planes disponibles';
         renewalPlanSelect.appendChild(option);
+      } else {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Selecciona tu plan actual';
+        placeholder.selected = true;
+        renewalPlanSelect.appendChild(placeholder);
       }
       for (const plan of renewable) {
         const option = document.createElement('option');
@@ -791,16 +804,141 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
       }
     }
 
+    function formatRenewalDate(value) {
+      if (!value) return '';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '';
+      return new Intl.DateTimeFormat('es-PA', { dateStyle: 'medium' }).format(date);
+    }
+
+    function updateRenewalSummary() {
+      if (!renewalPlanSelect || !renewalCycleSelect) return;
+      const plan = plansByKey.get(renewalPlanSelect.value);
+      const cycle = renewalCycleSelect.value;
+
+      if (renewalCurrentPlanEl) {
+        if (renewalCurrent) {
+          const expiry = formatRenewalDate(renewalCurrent.currentPeriodEnd);
+          renewalCurrentPlanEl.hidden = false;
+          renewalCurrentPlanEl.textContent =
+            'Plan actual: ' + renewalCurrent.planName +
+            ' · ' + cycleLabel(renewalCurrent.billingCycle) +
+            (expiry ? ' · vence ' + expiry : '');
+        } else {
+          renewalCurrentPlanEl.hidden = true;
+          renewalCurrentPlanEl.textContent = '';
+        }
+      }
+
+      if (!renewalPlanNote) return;
+      if (!plan || !cycle) {
+        renewalPlanNote.hidden = true;
+        renewalPlanNote.textContent = '';
+        renewalPlanNote.classList.remove('is-change');
+        renewalSubmit.textContent = 'Continuar con la renovación';
+        return;
+      }
+      const cents = selectedCents(plan, cycle);
+      const priceText = cents == null
+        ? ''
+        : formatPrice(cents, plan.currency) + ' · ' + cycleLabel(cycle);
+      const changedPlan = Boolean(renewalCurrent && plan.key !== renewalCurrent.planKey);
+      const changedCycle = Boolean(renewalCurrent && cycle !== renewalCurrent.billingCycle);
+      renewalPlanNote.hidden = false;
+      renewalPlanNote.classList.toggle('is-change', changedPlan);
+      if (changedPlan) {
+        renewalPlanNote.textContent =
+          'Vas a cambiar de ' + renewalCurrent.planName + ' a ' + plan.name +
+          (changedCycle ? ' y a periodicidad ' + cycleLabel(cycle).toLowerCase() : '') +
+          '. El pago será de ' + priceText +
+          ' y la suscripción se actualizará al confirmar el pago.';
+        renewalSubmit.textContent = 'Continuar con el cambio de plan';
+      } else {
+        renewalPlanNote.textContent =
+          'Renovarás ' + plan.name + ' · ' + cycleLabel(cycle) +
+          (priceText ? ' por ' + priceText : '') + '.';
+        renewalSubmit.textContent = 'Continuar con la renovación';
+      }
+    }
+
+    async function loadRenewalPreview() {
+      if (!renewalEmail || !renewalReference) return;
+      const email = renewalEmail.value.trim();
+      const reference = renewalReference.value.trim();
+      if (!email || !reference) return;
+      const requestId = ++renewalPreviewRequest;
+      try {
+        const params = new URLSearchParams({ email, reference });
+        const response = await fetch('/api/renewal-preview?' + params.toString());
+        const data = await response.json().catch(() => null);
+        if (requestId !== renewalPreviewRequest) return;
+        if (!response.ok || !data || !data.planKey) {
+          renewalCurrent = null;
+          updateRenewalSummary();
+          return;
+        }
+        renewalCurrent = {
+          planKey: data.planKey,
+          planName: data.planName || data.planKey,
+          billingCycle: data.billingCycle === 'yearly' ? 'yearly' : 'monthly',
+          companyName: data.companyName || '',
+          currentPeriodEnd: data.currentPeriodEnd || null,
+        };
+        if (renewalPlanSelect && plansByKey.has(data.planKey)) {
+          renewalPlanSelect.value = data.planKey;
+        }
+        if (renewalCycleSelect && (data.billingCycle === 'monthly' || data.billingCycle === 'yearly')) {
+          renewalCycleSelect.value = data.billingCycle;
+        }
+        updateRenewalSummary();
+      } catch {
+        if (requestId !== renewalPreviewRequest) return;
+        renewalCurrent = null;
+        updateRenewalSummary();
+      }
+    }
+
+    if (renewalPlanSelect) renewalPlanSelect.addEventListener('change', updateRenewalSummary);
+    if (renewalCycleSelect) renewalCycleSelect.addEventListener('change', updateRenewalSummary);
+    if (renewalEmail) renewalEmail.addEventListener('change', loadRenewalPreview);
+    if (renewalReference) renewalReference.addEventListener('change', loadRenewalPreview);
+
     const urlParams = new URLSearchParams(window.location.search);
     const prefillEmail = (urlParams.get('email') || '').trim();
     const prefillReference = (urlParams.get('reference') || '').trim();
+    const prefillPlanKey = (urlParams.get('planKey') || '').trim();
+    const prefillCycle = (urlParams.get('billingCycle') || '').trim();
     if (renewalEmail && prefillEmail) renewalEmail.value = prefillEmail;
     if (renewalReference && prefillReference) renewalReference.value = prefillReference;
+    if (renewalPlanSelect && prefillPlanKey && plansByKey.has(prefillPlanKey)) {
+      renewalPlanSelect.value = prefillPlanKey;
+    }
+    if (renewalCycleSelect && (prefillCycle === 'monthly' || prefillCycle === 'yearly')) {
+      renewalCycleSelect.value = prefillCycle;
+    }
+    updateRenewalSummary();
+    if (prefillEmail && prefillReference) {
+      loadRenewalPreview();
+    }
 
     const fromRenewalLink =
       Boolean(prefillEmail && prefillReference) ||
       window.location.hash === '#renovar';
     setActiveTab(fromRenewalLink ? 'renewal' : 'purchase');
+
+    function focusRenewalSection() {
+      const target = document.getElementById('adquirir');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (renewalPanel) renewalPanel.focus({ preventScroll: true });
+    }
+
+    if (fromRenewalLink) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(focusRenewalSection);
+      });
+      window.setTimeout(focusRenewalSection, 350);
+      window.addEventListener('load', focusRenewalSection, { once: true });
+    }
 
     window.addEventListener('hashchange', () => {
       if (window.location.hash === '#renovar') {
@@ -948,6 +1086,23 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     }
     .purchase-tab-title { font-size: 1rem; font-weight: 700; }
     .purchase-tab-panel[hidden] { display: none; }
+    .purchase-tab-panel:focus { outline: none; }
+    .renewal-current-plan {
+      margin: 2px 0 8px; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--teal) 25%, var(--line));
+      background: color-mix(in srgb, var(--teal) 7%, var(--surface));
+      color: var(--muted); font-size: .86rem; line-height: 1.45;
+    }
+    .renewal-plan-note {
+      margin: 2px 0 8px; padding: 11px 13px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--soft);
+      color: var(--muted); font-size: .86rem; line-height: 1.5;
+    }
+    .renewal-plan-note.is-change {
+      border-color: var(--coral);
+      background: color-mix(in srgb, var(--coral) 8%, var(--surface));
+      color: var(--ink); font-weight: 600;
+    }
     .turnstile-slot { min-height: 65px; margin: 4px 0 6px; }
     .purchase-panel { align-items: start; }
     .selected-plan {
