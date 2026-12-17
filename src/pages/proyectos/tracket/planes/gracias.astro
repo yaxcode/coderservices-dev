@@ -112,6 +112,14 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
       amountEl.textContent = formatPrice(order.amountCents, order.currency);
       createdEl.textContent = formatDate(order.createdAt);
 
+      if (order.status === 'activated' && order.kind === 'renewal') {
+        setStatusTone('is-success');
+        messageEl.textContent =
+          'Renovación confirmada. Tu plan fue extendido y el acceso de tu empresa quedó activo. Te enviamos el comprobante por correo.';
+        refreshButton.hidden = true;
+        resendButton.hidden = true;
+        return false;
+      }
       if (order.status === 'activated') {
         setStatusTone('is-success');
         messageEl.textContent = order.welcomeEmailSent

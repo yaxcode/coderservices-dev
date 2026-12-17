@@ -87,6 +87,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
 ---
 
 <Layout
+  contactForm
   title="Tracket · Planes y precios | Kioneva"
   description="Elige el plan de Tracket para tu empresa: rastreo de flotas, clientes, agenda, atenciones, inventario y garantías. Contrata en línea."
 >
@@ -102,6 +103,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
       </p>
       <div class="plans-hero-actions">
         <a class="button button-primary" href="#adquirir">Adquirir un plan <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="#renovar">Renovar mi plan</a>
         <a class="button button-secondary" href="/#contacto">Hablar con Kioneva</a>
       </div>
     </div>
@@ -351,6 +353,8 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
             </div>
           </div>
 
+          <div class="turnstile-slot" id="purchase-turnstile"></div>
+
           <button
             class="button button-primary"
             type="submit"
@@ -375,6 +379,83 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         </div>
       </div>
     </div>
+
+    <div class="purchase-section" id="renovar" aria-labelledby="renewal-title">
+      <div class="contact-panel purchase-panel">
+        <div class="contact-intro">
+          <p class="eyebrow">Renovar</p>
+          <h2 id="renewal-title">Renueva el plan de tu empresa</h2>
+          <p>
+            Ingresa el correo del administrador y la referencia de tu compra o renovación anterior.
+            Si tu plan está por vencer o en periodo de gracia, la renovación extiende tu vigencia desde la fecha de vencimiento actual.
+          </p>
+          <p class="purchase-help">
+            ¿No encuentras tu referencia? Revisa el correo de Tracket o <a href="/#contacto">escríbenos</a>.
+          </p>
+        </div>
+
+        <form id="renewal-form" class="contact-form purchase-form" novalidate>
+          <div class="field-row">
+            <div>
+              <label for="renewalEmail">Correo del administrador</label>
+              <input
+                type="email"
+                id="renewalEmail"
+                name="renewalEmail"
+                required
+                maxlength="100"
+                placeholder="tu@empresa.com"
+              />
+            </div>
+            <div>
+              <label for="renewalReference">Referencia de compra o renovación</label>
+              <input
+                type="text"
+                id="renewalReference"
+                name="renewalReference"
+                required
+                maxlength="40"
+                placeholder="TRK-20261217-XXXXXXXX"
+              />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label for="renewalPlan">Plan</label>
+              <select id="renewalPlan" name="renewalPlan" required>
+                <option value="">Cargando planes…</option>
+              </select>
+            </div>
+            <div>
+              <label for="renewalCycle">Periodicidad</label>
+              <select id="renewalCycle" name="renewalCycle" required>
+                <option value="monthly">Mensual</option>
+                <option value="yearly">Anual</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="turnstile-slot" id="renewal-turnstile"></div>
+
+          <button class="button button-primary" type="submit" id="renewal-submit">
+            Continuar con la renovación
+          </button>
+          <p id="renewal-feedback" class="purchase-feedback hidden" role="status"></p>
+        </form>
+
+        <div id="renewal-confirmation" class="purchase-confirmation" hidden>
+          <p class="eyebrow">Solicitud recibida</p>
+          <h3>Tu renovación fue registrada</h3>
+          <p>
+            Referencia: <strong id="renewal-confirmation-reference"></strong>
+          </p>
+          <p id="renewal-confirmation-message">
+            Nuestro equipo revisará el pago y reactivará tu plan.
+          </p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <script type="application/json" id="plans-data" set:html={plansJson}></script>
@@ -382,6 +463,54 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     const plansNode = document.getElementById('plans-data');
     const plans = plansNode ? JSON.parse(plansNode.textContent || '[]') : [];
     const plansByKey = new Map(plans.map((plan) => [plan.key, plan]));
+
+    const TURNSTILE_SITE_KEY = '0x4AAAAAAGts01jaMh2fmP6V';
+    let purchaseTurnstileToken = null;
+    let purchaseWidgetId = null;
+    let renewalTurnstileToken = null;
+    let renewalWidgetId = null;
+
+    function renderTurnstileWidgets() {
+      if (!window.turnstile) return;
+      if (purchaseWidgetId === null && document.getElementById('purchase-turnstile')) {
+        purchaseWidgetId = window.turnstile.render('#purchase-turnstile', {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: 'tracket_purchase',
+          callback: (token) => { purchaseTurnstileToken = token; },
+          'error-callback': () => { purchaseTurnstileToken = null; },
+          'expired-callback': () => { purchaseTurnstileToken = null; },
+        });
+      }
+      if (renewalWidgetId === null && document.getElementById('renewal-turnstile')) {
+        renewalWidgetId = window.turnstile.render('#renewal-turnstile', {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: 'tracket_purchase',
+          callback: (token) => { renewalTurnstileToken = token; },
+          'error-callback': () => { renewalTurnstileToken = null; },
+          'expired-callback': () => { renewalTurnstileToken = null; },
+        });
+      }
+    }
+
+    if (window.turnstile) {
+      renderTurnstileWidgets();
+    } else {
+      window.addEventListener('load', renderTurnstileWidgets);
+    }
+
+    function resetPurchaseTurnstile() {
+      purchaseTurnstileToken = null;
+      if (window.turnstile && purchaseWidgetId !== null) {
+        window.turnstile.reset(purchaseWidgetId);
+      }
+    }
+
+    function resetRenewalTurnstile() {
+      renewalTurnstileToken = null;
+      if (window.turnstile && renewalWidgetId !== null) {
+        window.turnstile.reset(renewalWidgetId);
+      }
+    }
 
     const form = document.getElementById('purchase-form');
     const planKeyInput = document.getElementById('plan-key');
@@ -507,6 +636,10 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         return;
       }
       if (!form.reportValidity()) return;
+      if (!purchaseTurnstileToken) {
+        showFeedback('Completa la verificación de seguridad antes de continuar.', 'error');
+        return;
+      }
 
       hideFeedback();
       submitButton.disabled = true;
@@ -519,6 +652,7 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         companyName: fieldValue('companyName'),
         adminName: fieldValue('adminName'),
         adminEmail: fieldValue('adminEmail'),
+        turnstileToken: purchaseTurnstileToken,
       };
       for (const name of [
         'legalName',
@@ -556,8 +690,103 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
         showFeedback(error instanceof Error ? error.message : 'No se pudo procesar la compra.', 'error');
         submitButton.disabled = false;
         submitButton.textContent = originalLabel;
+        resetPurchaseTurnstile();
       }
     });
+
+    const renewalForm = document.getElementById('renewal-form');
+    const renewalPlanSelect = document.getElementById('renewalPlan');
+    const renewalCycleSelect = document.getElementById('renewalCycle');
+    const renewalSubmit = document.getElementById('renewal-submit');
+    const renewalFeedback = document.getElementById('renewal-feedback');
+    const renewalConfirmation = document.getElementById('renewal-confirmation');
+    const renewalEmail = document.getElementById('renewalEmail');
+    const renewalReference = document.getElementById('renewalReference');
+
+    if (renewalPlanSelect) {
+      renewalPlanSelect.innerHTML = '';
+      const renewable = plans.filter(
+        (plan) => plan.purchaseAvailable !== false && (plan.monthlyPriceCents != null || plan.yearlyPriceCents != null),
+      );
+      if (renewable.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'No hay planes disponibles';
+        renewalPlanSelect.appendChild(option);
+      }
+      for (const plan of renewable) {
+        const option = document.createElement('option');
+        option.value = plan.key;
+        option.textContent = plan.name;
+        renewalPlanSelect.appendChild(option);
+      }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const prefillEmail = (urlParams.get('email') || '').trim();
+    const prefillReference = (urlParams.get('reference') || '').trim();
+    if (renewalEmail && prefillEmail) renewalEmail.value = prefillEmail;
+    if (renewalReference && prefillReference) renewalReference.value = prefillReference;
+
+    function hideRenewalFeedback() {
+      renewalFeedback.classList.add('hidden');
+      renewalFeedback.textContent = '';
+      renewalFeedback.classList.remove('is-error', 'is-success');
+    }
+
+    function showRenewalFeedback(message, type) {
+      renewalFeedback.textContent = message;
+      renewalFeedback.classList.remove('hidden', 'is-error', 'is-success');
+      renewalFeedback.classList.add(type === 'error' ? 'is-error' : 'is-success');
+    }
+
+    if (renewalForm) {
+      renewalForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!renewalForm.reportValidity()) return;
+        if (!renewalTurnstileToken) {
+          showRenewalFeedback('Completa la verificación de seguridad antes de continuar.', 'error');
+          return;
+        }
+        hideRenewalFeedback();
+        renewalSubmit.disabled = true;
+        const originalLabel = renewalSubmit.textContent;
+        renewalSubmit.textContent = 'Procesando…';
+        try {
+          const response = await fetch('/api/renewals', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: renewalEmail.value.trim(),
+              reference: renewalReference.value.trim(),
+              planKey: renewalPlanSelect.value,
+              billingCycle: renewalCycleSelect.value,
+              turnstileToken: renewalTurnstileToken,
+            }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) {
+            const rawError = data && (data.message ?? data.error);
+            throw new Error(Array.isArray(rawError) ? rawError.join(' ') : (rawError || 'No se pudo iniciar la renovación.'));
+          }
+          if (data && typeof data.checkoutUrl === 'string' && data.checkoutUrl) {
+            window.location.assign(data.checkoutUrl);
+            return;
+          }
+          renewalForm.hidden = true;
+          renewalConfirmation.hidden = false;
+          document.getElementById('renewal-confirmation-reference').textContent = data?.reference || '';
+          document.getElementById('renewal-confirmation-message').textContent = data?.manualReviewRequired
+            ? 'Registramos tu renovación. Nuestro equipo confirmará el pago y reactivará tu plan.'
+            : 'Tu renovación fue registrada. Te contactaremos para completar el pago.';
+        } catch (error) {
+          showRenewalFeedback(error instanceof Error ? error.message : 'No se pudo iniciar la renovación.', 'error');
+          renewalSubmit.disabled = false;
+          renewalSubmit.textContent = originalLabel;
+          resetRenewalTurnstile();
+        }
+      });
+    }
   </script>
 
   <style>
@@ -614,7 +843,8 @@ const plansJson = JSON.stringify(plans).replace(/</g, '\\u003c');
     .plan-limits { margin: 0; padding-inline-start: 1.1rem; color: var(--muted); font-size: .9rem; line-height: 1.6; list-style: disc; }
     .plan-actions { margin-top: auto; padding-top: 4px; }
     .plan-actions .button { width: 100%; }
-    .purchase-section { margin-top: 46px; }
+    .purchase-section { margin-top: 46px; scroll-margin-top: 90px; }
+    .turnstile-slot { min-height: 65px; margin: 4px 0 6px; }
     .purchase-panel { align-items: start; }
     .selected-plan {
       margin-top: 22px; padding: 15px; border: 1px dashed var(--line); border-radius: 10px;
