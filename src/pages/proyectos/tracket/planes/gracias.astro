@@ -109,8 +109,9 @@ const statusParam = (Astro.url.searchParams.get('status') ?? '').trim();
 
       if (order.status === 'activated') {
         setStatusTone('is-success');
-        messageEl.textContent =
-          'Pago confirmado y plan activado. Revisa tu correo: recibirás un código para crear tu contraseña e iniciar sesión en Tracket.';
+        messageEl.textContent = order.welcomeEmailSent
+          ? 'Pago confirmado y plan activado. Te enviamos un correo con los datos de tu compra y el enlace para crear tu contraseña.'
+          : 'Pago confirmado y plan activado. Si no recibes el correo de activación, escríbenos a info@kioneva.com para enviarte los datos de acceso.';
         refreshButton.hidden = true;
         return false;
       }
